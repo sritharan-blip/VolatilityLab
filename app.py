@@ -59,6 +59,13 @@ NAV_LABELS = {
 THEME_LABELS = {"day": ":material/light_mode: Day", "night": ":material/dark_mode: Night"}
 
 
+@st.cache_data(show_spinner=False)
+def coin_loop_uri():
+    """Embed the uploaded clip in a browser-friendly format with no audio."""
+    clip = (asset_dir / "static" / "overview-coin.webp").read_bytes()
+    return "data:image/webp;base64," + b64encode(clip).decode("ascii")
+
+
 def hero(show_video):
     # This element stays mounted when the page changes so the same coins move between positions.
     copy = "".join(
@@ -73,12 +80,10 @@ def hero(show_video):
             <div class="coin-face back"><b>₿</b></div>
         </div>
     """
-    coin_video = """
-        <video class="overview-video" aria-hidden="true" autoplay muted loop playsinline preload="metadata">
-            <source src="app/static/overview-coin.mp4" type="video/mp4">
-            <source src="https://raw.githubusercontent.com/sritharan-blip/VolatilityLab/main/static/overview-coin.mp4" type="video/mp4">
-        </video>
-    """ if show_video else ""
+    coin_video = (
+        f'<img class="overview-video" src="{coin_loop_uri()}" alt="" width="320" height="320">'
+        if show_video else ""
+    )
     st.html(f"""
         <header class="lab-hero">
             <div class="coin-stage" aria-hidden="true">

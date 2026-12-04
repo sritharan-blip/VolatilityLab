@@ -9,7 +9,6 @@ baseRadius = "medium"
 showWidgetBorder = true
 
 [server]
-enableStaticServing = true
 maxUploadSize = 10
 
 [browser]

@@ -483,6 +483,7 @@
   left: 52%;
   top: 73%;
   width: min(390px, 47%, 33vh);
+  height: auto;
   aspect-ratio: 1;
   display: block;
   object-fit: contain;
