@@ -299,11 +299,7 @@ with st.container(horizontal=True, horizontal_alignment="distribute", vertical_a
 
 scene = SCENES[page][0]
 st.html(f'<span class="theme-marker" data-mode="{appearance}" data-scene="{scene}"></span>')
-with st.container(key="hero_stage"):
-    hero()
-    overview_video = asset_dir / "overview-coin.mp4"
-    if scene == "market" and overview_video.is_file():
-        st.video(overview_video, autoplay=True, loop=True, muted=True)
+hero()
 with st.container(key=f"scene_{scene}", gap="large"):
     if page == "Simulation lab":
         render_simulation()
