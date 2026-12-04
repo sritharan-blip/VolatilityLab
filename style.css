@@ -475,3 +475,38 @@
 @media (prefers-reduced-motion: reduce) {
   .stApp [data-testid="stMain"]::before {transition: none}
 }
+
+/* The clip occupies the coin area of the Overview hero. */
+.stApp .st-key-hero_stage {position: relative; isolation: isolate}
+.stApp .st-key-hero_stage > [data-testid="stElementContainer"]:has([data-testid="stVideo"]) {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 72%;
+  width: min(390px, 43%, 36vh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse closest-side, #000 79%, transparent 100%);
+  animation: pop .7s var(--ease) both;
+}
+.stApp .st-key-hero_stage [data-testid="stVideo"] {
+  width: 100%;
+  display: block;
+  border-radius: 0;
+}
+.stApp .st-key-hero_stage:has([data-testid="stVideo"]) .main-coin {opacity: 0}
+:root:has(.theme-marker[data-mode="day"]) .stApp .st-key-hero_stage > [data-testid="stElementContainer"]:has([data-testid="stVideo"]) {
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(ellipse closest-side, #000 59%, transparent 100%);
+}
+@media (max-width: 640px) {
+  .stApp .st-key-hero_stage > [data-testid="stElementContainer"]:has([data-testid="stVideo"]) {
+    top: 77%;
+    width: min(76%, 260px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp .st-key-hero_stage > [data-testid="stElementContainer"]:has([data-testid="stVideo"]) {display: none}
+  .stApp .st-key-hero_stage:has([data-testid="stVideo"]) .main-coin {opacity: 1}
+}
