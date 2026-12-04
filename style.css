@@ -45,8 +45,8 @@
   background-color: var(--surface); color: var(--text); border-color: var(--line);
 }
 [data-testid="stMainBlockContainer"] {
-  max-width: 1470px;
-  padding: 3.6rem clamp(1rem,3.3vw,3.4rem) 2rem;
+  max-width: 1380px;
+  padding: 3.9rem clamp(1rem,4.7vw,4.25rem) 3rem;
 }
 .stApp :is(h1,h2,h3,h4,label,p,small,button), .stApp [data-testid="stMetricValue"] {color: var(--text)}
 .stApp h3 {font-size: 1.22rem; letter-spacing: -.035em}
@@ -149,11 +149,11 @@
   display: grid;
   justify-items: center;
   align-content: start;
-  min-height: clamp(345px,38vw,500px);
+  min-height: clamp(320px,32vw,430px);
   overflow: hidden;
   border: 1px solid #9fadc658;
   border-radius: 30px;
-  padding: clamp(1.7rem,4.4vw,4rem) 1rem 0;
+  padding: clamp(1.6rem,3vw,2.9rem) 1rem 0;
   box-shadow: inset 0 1px 0 #f1f6ff2b, var(--shadow);
   background-color: #070b14;
 }
@@ -195,7 +195,7 @@
 .stApp .lab-hero h1 {
   padding: 0;
   margin: .55rem 0 0;
-  font: 690 clamp(2.35rem,6.8vw,6.1rem)/1.01 system-ui,sans-serif;
+  font: 690 clamp(2.25rem,5.8vw,5.2rem)/1.01 system-ui,sans-serif;
   letter-spacing: -.079em;
 }
 :root:has(.theme-marker[data-mode="night"]) .lab-hero h1 {text-shadow: 0 1px 23px #c5deff29}
@@ -240,7 +240,7 @@
   border-radius: inherit; border: 1px solid #cfe8ff40;
 }
 .coin-route {
-  --size: clamp(102px,17cqw,226px);
+  --size: clamp(102px,16cqw,200px);
   --radius: 7cqw;
   --bearing: -24deg;
   --tilt: -15deg;
@@ -332,7 +332,7 @@
   position: relative; overflow: hidden;
   background-color: var(--surface); border: 1px solid var(--line);
   border-radius: 16px; box-shadow: var(--shadow); padding: 1rem;
-  animation: pop .56s var(--spring) both;
+  animation: pop .62s var(--spring) both;
 }
 .stApp [data-testid="stMetric"]::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 1px;
@@ -344,19 +344,52 @@
   letter-spacing: -.052em; font-variant-numeric: tabular-nums;
 }
 .stApp [data-testid="stMetric"]:hover {transform: translateY(-4px); border-color: var(--accent)}
-.stApp [data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"] {animation-delay: .055s}
-.stApp [data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"] {animation-delay: .11s}
-.stApp [data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"] {animation-delay: .165s}
+.stApp [data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"] {animation-delay: .08s}
+.stApp [data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"] {animation-delay: .16s}
+.stApp [data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"] {animation-delay: .24s}
 
-.stApp [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] [data-testid="stPlotlyChart"]) {
+.stApp [class*="st-key-panel_"] {
   background-color: var(--surface); border-color: var(--line); border-radius: 19px;
-  box-shadow: var(--shadow); animation: pop .67s .1s var(--spring) both;
+  box-shadow: var(--shadow);
+  padding: clamp(1rem,2.55vw,2.25rem);
+  gap: 1rem;
+  animation: pop .7s var(--spring) both;
 }
-.stApp [class*="st-key-scene_"] {animation: rise .48s var(--ease) both}
+.stApp [class*="st-key-scene_"] {
+  gap: clamp(2rem,4.2vw,3.4rem);
+  margin-top: clamp(1.15rem,2.2vw,2rem);
+}
+.stApp [class*="st-key-section_"] {gap: .3rem; animation: rise .54s var(--ease) both}
+.stApp [class*="st-key-section_"] h3 {font-size: clamp(1.46rem,2.65vw,2.2rem); font-weight: 680; padding: 0}
+.stApp [class*="st-key-section_"] [data-testid="stCaptionContainer"] p {font-size: .89rem}
+.stApp :is(.st-key-market_snapshot,.st-key-simulation_snapshot) {gap: 1rem}
+.stApp [class*="st-key-panel_"] h3 {padding: 0; font-size: clamp(1.12rem,1.8vw,1.5rem)}
+.stApp [class*="st-key-panel_"] [data-testid="stCaptionContainer"] {max-width: 76ch}
+.stApp .st-key-glass_dock {margin-bottom: .6rem; animation: pop .57s var(--spring) both}
+.lab-hero {animation: pop .65s .06s var(--spring) both}
+.lab-footer {margin-top: 1.3rem; animation: rise .54s var(--ease) both}
+.stApp [data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] {gap: 1.18rem}
+.stApp [data-testid="stSidebarUserContent"] [data-testid="stElementContainer"] {animation: rise .44s var(--ease) both}
+.stApp [data-testid="stSidebarUserContent"] [data-testid="stElementContainer"]:nth-child(even) {animation-delay: .065s}
+.stApp [data-testid="stDownloadButton"] {animation: rise .52s var(--ease) both}
+.stApp [data-testid="stDownloadButton"] button {min-height: 41px}
+@media (hover: hover) {
+  .stApp [class*="st-key-panel_"]:hover {border-color: color-mix(in srgb,var(--line) 62%,var(--accent))}
+}
+@supports (animation-timeline: view()) {
+  .stApp [class*="st-key-panel_"] {
+    animation-timeline: view();
+    animation-range: entry 0% entry 74%;
+  }
+}
 .stApp [data-testid="stExpander"] details[open] > :not(summary),
 .stApp [data-baseweb="popover"] {animation: pop .25s var(--ease) both; transform-origin: top center}
 @keyframes rise {from {opacity: 0; transform: translateY(16px)} to {opacity: 1; transform: translateY(0)}}
-@keyframes pop {from {opacity: .12; scale: .965; translate: 0 16px} to {opacity: 1; scale: 1; translate: 0 0}}
+@keyframes pop {
+  from {opacity: .26; scale: .966; translate: 0 16px}
+  76% {opacity: 1; scale: 1.007; translate: 0 -1px}
+  to {opacity: 1; scale: 1; translate: 0 0}
+}
 
 .js-plotly-plot .main-svg :is(.xtick,.ytick,.gtitle,.legendtext,.g-xtitle,.g-ytitle,.g-y2title,.annotation-text-g) text,
 .js-plotly-plot .legendtext {fill: var(--muted) !important}
@@ -370,13 +403,19 @@
 
 .lab-footer {border-top: 1px solid var(--line); padding: 1rem 0; color: var(--muted); font-size: .78rem}
 .stApp, .stApp :is(button,p,h1,h3,[data-testid="stMetric"],[data-testid="stMetricValue"],[data-testid="stMain"],[data-testid="stHeader"],[data-testid="stSidebar"],[data-testid="stSidebarContent"],[data-testid="stAppViewContainer"],.st-key-glass_dock,.lab-hero,.hero-course),
-.stApp [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] [data-testid="stPlotlyChart"]) {
+.stApp [class*="st-key-panel_"] {
   transition: background-color .52s ease,color .48s ease,border-color .45s ease,box-shadow .45s ease,transform .24s var(--ease);
 }
 
 @media (max-width: 850px) {
   .stApp .st-key-glass_dock {justify-content: space-between; padding: .58rem .65rem}
   .stApp .st-key-glass_dock [role="radio"] {padding-inline: .37rem}
+  .stApp .st-key-market_comparisons [data-testid="stHorizontalBlock"] {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: clamp(1.6rem,4vw,2.5rem);
+  }
+  .stApp .st-key-market_comparisons [data-testid="stColumn"] {width: 100%; min-width: 0}
 }
 @media (max-width: 640px) {
   .stApp .st-key-glass_dock {gap: .4rem}
@@ -387,7 +426,7 @@
   .lab-hero {min-height: 330px; padding-inline: .75rem}
   .coin-route {top: 77%}
   [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px;
   }
   [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) > [data-testid="stColumn"] {width: 100%; min-width: 0}
   .stApp [data-testid="stMetric"] {padding: .75rem}
@@ -416,7 +455,7 @@
   box-shadow: inset 0 1px 0 var(--shine), inset 0 -1px 0 #aabbcc18, var(--shadow);
 }
 .stApp .st-key-market_snapshot [data-testid="stMetric"] {
-  min-height: 108px;
+  min-height: 116px;
   background-image: linear-gradient(150deg,#b4cbe22c,transparent 57%);
   background-color: var(--glass);
   box-shadow: inset 0 1px 0 #d8e9ff32, var(--shadow);
@@ -429,7 +468,7 @@
 .stApp .st-key-market_snapshot [data-testid="stColumn"]:first-child [data-testid="stMetricValue"] {
   font-size: clamp(1.38rem,2.9vw,2.75rem);
 }
-.stApp [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] [data-testid="stPlotlyChart"]) {
+.stApp [class*="st-key-panel_"] {
   background-image: linear-gradient(147deg,#9fb9db15,transparent 28%);
   box-shadow: inset 0 1px 0 #afc9e02e, var(--shadow);
 }

@@ -132,8 +132,11 @@ def render_market(clean):
 
     daily = view["Return"].dropna()
     change = 100 * (view["Price"].iloc[-1] / view["Price"].iloc[0] - 1) if len(view) > 1 else np.nan
-    with st.container(key="market_snapshot"):
-        close, change_card, volatility, drift = st.columns([1.42, 1, 1, 1])
+    with st.container(key="market_snapshot", gap="medium"):
+        with st.container(key="section_snapshot"):
+            st.subheader("Market snapshot")
+            st.caption(f"{len(view):,} daily candles · {start:%d %b %Y} – {end:%d %b %Y} · USD")
+        close, change_card, volatility, drift = st.columns([1.35, 1, 1, 1], gap="medium")
         close.metric(
             "Last close", f"${view['Price'].iloc[-1]:,.2f}", border=True,
             help="Closing price on the last selected candle.",
@@ -150,23 +153,26 @@ def render_market(clean):
             "Average daily drift", percent(daily.mean(), signed=True), border=True,
             help="Mean daily log return within the selected interval.",
         )
-    st.caption(f"{len(view):,} daily candles · {start:%d %b %Y} – {end:%d %b %Y} · USD")
+    with st.container(key="section_market_charts"):
+        st.subheader("Market charts")
+        st.caption("Compare price, trading volume and changes in volatility.")
 
-    with st.container(border=True):
+    with st.container(border=True, key="panel_close"):
         st.subheader("Bitcoin closing price")
         regime_note = " Blue markers show days in the upper volatility third." if show_regimes else ""
         st.caption("Hover for a closing price. Drag to zoom and double-click to reset." + regime_note)
         displayed = view if show_regimes else view.assign(Regime="Hidden")
         draw(close_chart(displayed), "bitcoin_close")
 
-    left, right = st.columns(2)
-    with left.container(border=True):
+    with st.container(key="market_comparisons"):
+        left, right = st.columns(2, gap="medium")
+    with left.container(border=True, key="panel_range"):
         st.subheader("Daily high vs low")
         spreads = view["High"] - view["Low"]
         widest_day = view.loc[spreads.idxmax(), "Date"]
         st.caption(f"The widest daily range was ${spreads.max():,.0f} on {widest_day:%d %b %Y}.")
         draw(range_chart(view), "bitcoin_range")
-    with right.container(border=True):
+    with right.container(border=True, key="panel_volume"):
         st.subheader("Volume and price movement")
         pairs = view[["Volume", "Return"]].dropna()
         correlation = pairs["Volume"].corr(pairs["Return"].abs()) if len(pairs) >= 3 else np.nan
@@ -177,7 +183,7 @@ def render_market(clean):
             st.caption("Choose a wider window with varying volume and returns to estimate their correlation.")
         draw(volume_chart(view), "bitcoin_volume")
 
-    with st.container(border=True):
+    with st.container(border=True, key="panel_regimes"):
         st.subheader("Stable and volatile periods")
         if view["Rolling volatility"].notna().any():
             stable = view["Regime"].eq("Stable").sum()
@@ -214,17 +220,25 @@ def render_simulation():
     returns = np.log(values[["Stable", "Volatile"]]).diff().mul(100)
     vol = returns.std()
     drift = returns.mean()
-    cards = st.columns(4)
-    cards[0].metric("Stable volatility", percent(vol["Stable"]), border=True)
-    cards[1].metric("Volatile volatility", percent(vol["Volatile"]), border=True)
-    cards[2].metric("Stable average daily drift", percent(drift["Stable"], signed=True), border=True)
-    cards[3].metric("Volatile average daily drift", percent(drift["Volatile"], signed=True), border=True)
+    with st.container(key="simulation_snapshot", gap="medium"):
+        with st.container(key="section_simulation_summary"):
+            st.subheader("Simulation summary")
+            st.caption(f"Pattern: {pattern}")
+        stable, volatile, stable_drift, volatile_drift = st.columns(4, gap="medium")
+        stable.metric("Stable volatility", percent(vol["Stable"]), border=True)
+        volatile.metric("Volatile volatility", percent(vol["Volatile"]), border=True)
+        stable_drift.metric("Stable average daily drift", percent(drift["Stable"], signed=True), border=True)
+        volatile_drift.metric("Volatile average daily drift", percent(drift["Volatile"], signed=True), border=True)
 
-    with st.container(border=True):
+    with st.container(key="section_simulation_charts"):
+        st.subheader("Simulation charts")
+        st.caption("Compare the same paths side by side or on a shared chart.")
+
+    with st.container(border=True, key="panel_paths"):
         st.subheader("Compare price paths")
-        st.caption(f"{pattern} · Both paths start at 100 and share the same baseline slope. The stable path uses one fifth of the swing.")
+        st.caption("Both paths start at 100 and share the same baseline slope. The stable path uses one fifth of the swing.")
         draw(simulation_chart(values, compare=True, overlay=overlay), "simulation_side_by_side")
-    with st.container(border=True):
+    with st.container(border=True, key="panel_overlay"):
         st.subheader("Both paths on one chart")
         st.caption("Set amplitude to zero to see both paths follow the drift baseline.")
         draw(simulation_chart(values, overlay=overlay), "simulation_overlay")
@@ -238,17 +252,17 @@ def render_simulation():
 def render_data(clean, preview, audit):
     st.sidebar.markdown("### Dataset and methods")
     st.sidebar.caption("Inspect the original columns, then download the cleaned records for your own checks.")
-    with st.container(border=True):
+    with st.container(border=True, key="panel_source"):
         st.subheader("Coinbase Exchange historical candles")
         st.markdown(f"Daily BTC/USD candles from {clean['Date'].min():%d %B %Y} to {clean['Date'].max():%d %B %Y}. Prices are in USD and traded volume is in BTC. [Source documentation]({SOURCE}).")
-        first, second, third = st.columns(3)
+        first, second, third = st.columns(3, gap="medium")
         first.metric("Raw dataset", f"{audit['raw_rows']} × {audit['raw_columns']}", border=True)
         second.metric("Cleaned daily records", f"{audit['clean_rows']}", border=True)
         third.metric("Missing calendar dates", f"{audit['calendar_gaps']}", border=True)
         st.caption(f"Rows removed · {audit['missing']} missing or unparseable · {audit['invalid']} invalid price or volume · {audit['duplicate']} duplicate dates")
         st.markdown("**First five source records**")
         st.dataframe(preview, hide_index=True, width="stretch", column_config={"Timestamp": st.column_config.NumberColumn(format="%d")})
-    with st.container(border=True):
+    with st.container(border=True, key="panel_method"):
         st.subheader("Cleaning and derived fields")
         st.markdown("""
 1. Load the CSV and inspect its shape and first five rows.
@@ -286,7 +300,7 @@ with st.container(horizontal=True, horizontal_alignment="distribute", vertical_a
 scene = SCENES[page][0]
 st.html(f'<span class="theme-marker" data-mode="{appearance}" data-scene="{scene}"></span>')
 hero()
-with st.container(key=f"scene_{scene}"):
+with st.container(key=f"scene_{scene}", gap="large"):
     if page == "Simulation lab":
         render_simulation()
     else:
