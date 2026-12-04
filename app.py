@@ -10,7 +10,7 @@ from analysis import PATTERNS, SOURCE, export_market, load_market, market_window
 from charts import close_chart, range_chart, simulation_chart, volatility_chart, volume_chart
 
 
-st.set_page_config(page_title="Volatility Lab", page_icon="📈", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Volatility Lab", page_icon="📈", layout="wide", initial_sidebar_state="auto")
 st.html(Path(__file__).with_name("style.css"))
 
 

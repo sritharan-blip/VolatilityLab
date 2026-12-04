@@ -4,6 +4,8 @@
 
 Volatility Lab is a Python and Streamlit dashboard for exploring real historical Bitcoin data and experimenting with the mathematics behind price swings.
 
+[Open the live Streamlit dashboard](https://volatility-lab-fa2.streamlit.app/)
+
 ## Run locally
 
 Open a terminal in this folder. Use Python 3.12 or newer.
