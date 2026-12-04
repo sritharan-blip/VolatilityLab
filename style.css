@@ -481,8 +481,8 @@
   position: absolute;
   z-index: 2;
   left: 52%;
-  top: 73%;
-  width: min(390px, 47%, 33vh);
+  top: 76%;
+  width: min(360px, 44%, 30vh);
   height: auto;
   aspect-ratio: 1;
   display: block;
@@ -498,7 +498,7 @@
   mask-image: radial-gradient(ellipse closest-side, #000 59%, transparent 100%);
 }
 @media (max-width: 640px) {
-  .overview-video {top: 77%; width: min(76%, 240px)}
+  .overview-video {top: 77%; width: min(68%, 220px)}
 }
 @media (prefers-reduced-motion: reduce) {
   .overview-video {display: none}
