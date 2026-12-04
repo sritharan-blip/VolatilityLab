@@ -1,5 +1,6 @@
 """Volatility Lab Streamlit dashboard for Mathematics for AI-II, FA-2."""
 
+from base64 import b64encode
 from datetime import timedelta
 from hashlib import blake2s
 from pathlib import Path
@@ -42,7 +43,8 @@ def draw(fig, key):
 
 @st.cache_data
 def ribbon_markup():
-    return Path(__file__).with_name("ribbon.svg").read_text(encoding="utf-8")
+    image = b64encode(Path(__file__).with_name("ribbon.svg").read_bytes()).decode("ascii")
+    return f'<img alt="" class="ribbon-art" src="data:image/svg+xml;base64,{image}">' 
 
 
 def hero(page):

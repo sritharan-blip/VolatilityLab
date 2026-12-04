@@ -77,9 +77,9 @@
 @media(prefers-reduced-motion:reduce){.stApp *,.stApp *:before,.stApp *:after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 .st-key-lab_toolbar {border-bottom:1px solid var(--line);padding-bottom:.5rem;color:var(--text)}
 [data-testid="stElementContainer"]:has(.theme-marker) {display:none}
-.hero-art svg {width:100%;height:100%;position:absolute;inset:0;overflow:visible;animation:ribbon-float 8s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #8ca5ff45)}
+.hero-art .ribbon-art {width:100%;height:100%;position:absolute;inset:0;overflow:visible;animation:ribbon-float 8s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #8ca5ff45)}
 @keyframes ribbon-float {from{transform:translate(-1%,2%) rotate(-3deg) scale(1.04)}to{transform:translate(2%,-4%) rotate(3deg) scale(1.1)}}
-:root:has(.theme-marker[data-mode="day"]) .hero-art svg {filter:brightness(.69) saturate(1.35)}
+:root:has(.theme-marker[data-mode="day"]) .hero-art .ribbon-art {filter:brightness(.69) saturate(1.35)}
 .stApp [class*="st-key-replay_"] button {min-height:30px;padding:.19rem .66rem;border:1px solid var(--line);border-radius:99px;background:var(--raised);color:var(--text)}
 .stApp [class*="st-key-replay_"] button p {font-size:.76rem}
 .stApp [data-testid="stVerticalBlock"]:has(>[data-testid="stElementContainer"] [data-testid="stPlotlyChart"]) {background:var(--surface);border-color:var(--line);border-radius:18px}
@@ -91,6 +91,11 @@
 :root:has(.theme-marker[data-mode="day"]) .lab-hero {background:linear-gradient(110deg,#15152e,#292245 66%,#151c36)}
 :root:has(.theme-marker[data-mode="day"]) .lab-hero:after {opacity:1}
 .stApp .lab-hero h1,.stApp .lab-hero p,.stApp .hero-course,.stApp .st-key-lab_toolbar {transition:color .4s ease,border-color .4s ease}
-@media(prefers-reduced-motion:reduce){.stApp .hero-art svg,.stApp .js-plotly-plot .scatterlayer,.stApp .js-plotly-plot .barlayer,.stApp .js-plotly-plot .barlayer .point path {animation:none!important}}
+@media(prefers-reduced-motion:reduce){.stApp .hero-art .ribbon-art,.stApp .js-plotly-plot .scatterlayer,.stApp .js-plotly-plot .barlayer,.stApp .js-plotly-plot .barlayer .point path {animation:none!important}}
 .stApp [class*="st-key-scene_"] {animation:scene-in .46s cubic-bezier(.2,.75,.25,1) both}
 @media(prefers-reduced-motion:reduce){.stApp [class*="st-key-scene_"]{animation:none}}
+
+.hero-art .ribbon-art {object-fit:cover;max-width:none}
+.stApp [data-testid="stMetricLabel"] p {white-space:normal;overflow:visible;line-height:1.25}
+.stApp [data-testid="stCaptionContainer"] {opacity:1}
+:root:has(.theme-marker[data-mode="night"]) [data-testid="stHeader"] button svg {fill:currentColor;color:var(--text)}
