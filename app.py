@@ -1,6 +1,5 @@
 """Volatility Lab Streamlit dashboard for Mathematics for AI-II, FA-2."""
 
-from base64 import b64encode
 from datetime import timedelta
 from hashlib import blake2s
 from pathlib import Path
@@ -41,26 +40,48 @@ def draw(fig, key):
     st.button("Replay chart", icon=":material/replay:", key=f"replay_{key}", on_click=replay)
 
 
-@st.cache_data
-def ribbon_markup():
-    image = b64encode(Path(__file__).with_name("ribbon.svg").read_bytes()).decode("ascii")
-    return f'<img alt="" class="ribbon-art" src="data:image/svg+xml;base64,{image}">' 
+SCENES = {
+    "Market explorer": ("market", "Bitcoin volatility", "Explore real BTC/USD price swings through interactive charts and volatility metrics."),
+    "Simulation lab": ("simulation", "Price simulation", "Change the wave, add jumps and compare two paths from the same starting point."),
+    "Data & methods": ("data", "Data & methods", "Inspect the historical candles and see how the dashboard measures volatility."),
+}
+
+NAV_LABELS = {
+    "Market explorer": ":material/space_dashboard: Overview",
+    "Simulation lab": ":material/timeline: Simulation",
+    "Data & methods": ":material/database: Data & methods",
+}
+
+THEME_LABELS = {"day": ":material/light_mode: Day", "night": ":material/dark_mode: Night"}
 
 
-def hero(page):
-    titles = {
-        "Market explorer": ("Bitcoin volatility", "Explore real Bitcoin price swings, then model them yourself."),
-        "Simulation lab": ("Price simulation", "Change the wave, add jumps and compare both paths from the same starting point."),
-        "Data & methods": ("Data & methodology", "Inspect the source data, the cleaning steps and the maths behind each chart."),
-    }
-    title, description = titles[page]
+def hero():
+    # This element stays mounted when the page changes so the same coins move between positions.
+    copy = "".join(
+        f'<div class="hero-copy {scene}"><h1>{heading}</h1><p>{description}</p></div>'
+        for scene, heading, description in SCENES.values()
+    )
+    rim = "".join(f'<i class="coin-rim" style="--layer:{index}"></i>' for index in range(-4, 5))
+    token = f"""
+        <div class="coin-spin">
+            {rim}
+            <div class="coin-face front"><b>₿</b></div>
+            <div class="coin-face back"><b>₿</b></div>
+        </div>
+    """
     st.html(f"""
-        <header class="lab-hero" data-scene="{page}">
-          <div class="hero-art" aria-hidden="true">{ribbon_markup()}</div>
-          <div class="hero-content">
-            <div class="hero-course">MATHEMATICS FOR AI-II <i></i> FA–02</div>
-            <h1>{title}</h1><p>{description}</p>
-          </div>
+        <header class="lab-hero">
+            <div class="coin-stage" aria-hidden="true">
+                <div class="coin-halo"></div>
+                <div class="coin-orbit"></div>
+                <div class="coin-route main-coin"><div class="coin-float">{token}</div></div>
+                <div class="coin-route small-coin"><div class="coin-float">{token}</div></div>
+                <div class="coin-route far-coin"><div class="coin-float">{token}</div></div>
+            </div>
+            <div class="hero-content">
+                <div class="hero-course">MATHEMATICS FOR AI-II <i></i> FA-02</div>
+                {copy}
+            </div>
         </header>
     """)
 
@@ -228,17 +249,26 @@ def render_data(clean, preview, audit):
 
 
 sidebar_brand()
-with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", key="lab_toolbar"):
-    st.html('<div class="lab-sign"><span class="lab-glyph" aria-hidden="true"><b></b><b></b><b></b></span>Volatility Lab</div>', width="content")
-    night = st.toggle("Night mode", value=True, key="night_mode", bind="query-params")
-st.html(f'<span class="theme-marker" data-mode="{"night" if night else "day"}"></span>')
-page = st.segmented_control("Dashboard view", ["Market explorer", "Simulation lab", "Data & methods"],
-                            default="Market explorer", selection_mode="single", required=True,
-                            label_visibility="collapsed", key="dashboard_view")
-scene = {"Market explorer": "market", "Simulation lab": "simulation", "Data & methods": "data"}[page]
-with st.container(key=f"scene_{scene}"):
-    hero(page)
+# Old links with night_mode=false still open in day mode.
+default_theme = "day" if st.query_params.get("night_mode", "").lower() == "false" else "night"
+with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", key="glass_dock"):
+    st.html(
+        '<div class="lab-sign"><span class="lab-glyph" aria-hidden="true"><b></b><b></b><b></b></span>Volatility Lab</div>',
+        width="content",
+    )
+    page = st.segmented_control(
+        "Dashboard view", list(SCENES), default="Market explorer", required=True,
+        format_func=NAV_LABELS.__getitem__, label_visibility="collapsed", key="dashboard_view",
+    )
+    appearance = st.segmented_control(
+        "Color theme", ["day", "night"], default=default_theme, required=True,
+        format_func=THEME_LABELS.__getitem__, label_visibility="collapsed", key="appearance", bind="query-params",
+    )
 
+scene = SCENES[page][0]
+st.html(f'<span class="theme-marker" data-mode="{appearance}" data-scene="{scene}"></span>')
+hero()
+with st.container(key=f"scene_{scene}"):
     if page == "Simulation lab":
         render_simulation()
     else:
