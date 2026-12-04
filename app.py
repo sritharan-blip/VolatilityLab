@@ -1,0 +1,235 @@
+"""Volatility Lab Streamlit dashboard for Mathematics for AI-II, FA-2."""
+
+from datetime import timedelta
+from pathlib import Path
+
+import numpy as np
+import streamlit as st
+
+from analysis import PATTERNS, SOURCE, export_market, load_market, market_window, simulate
+from charts import close_chart, range_chart, simulation_chart, volatility_chart, volume_chart
+
+
+st.set_page_config(page_title="Volatility Lab", page_icon="📈", layout="wide", initial_sidebar_state="expanded")
+st.html(Path(__file__).with_name("style.css"))
+
+
+@st.cache_data
+def dataset():
+    return load_market()
+
+
+def percent(value, signed=False):
+    if not np.isfinite(value):
+        return "—"
+    return f"{value:+.2f}%" if signed else f"{value:.2f}%"
+
+
+def draw(fig, key):
+    st.plotly_chart(fig, theme=None, width="stretch", key=key, config={
+        "displaylogo": False, "scrollZoom": False, "modeBarButtonsToRemove": ["lasso2d", "select2d"],
+        "toImageButtonOptions": {"filename": key, "scale": 2},
+    })
+
+
+def hero(page):
+    titles = {
+        "Market explorer": ("The Bitcoin volatility lab", "Explore real Bitcoin price swings, then model them yourself."),
+        "Simulation lab": ("Build a price swing", "Change the wave, add jumps and compare both paths from the same starting point."),
+        "Data & methods": ("From candles to insights", "Inspect the source data, the cleaning steps and the maths behind each chart."),
+    }
+    title, description = titles[page]
+    st.html(f"""
+        <div class="lab-hero">
+          <div class="hero-content">
+            <div class="hero-course">MATHEMATICS FOR AI-II <span></span> FORMATIVE ASSESSMENT 2</div>
+            <h1>{title}</h1><p>{description}</p>
+          </div>
+          <div class="hero-decoration" aria-hidden="true"><div class="hero-coin">₿</div></div>
+        </div>
+    """)
+
+
+def sidebar_brand():
+    with st.sidebar:
+        st.html("""
+        <div class="lab-brand"><div class="brand-symbol" aria-hidden="true">↗</div>
+        <div><b>Volatility Lab</b><small>Crypto Volatility Visualizer</small></div></div>
+        """)
+
+
+def market_filters(clean):
+    first = clean["Date"].min().date()
+    last = clean["Date"].max().date()
+    with st.sidebar:
+        st.markdown("### Market filters")
+        st.caption("Coinbase Exchange · BTC/USD · daily UTC candles")
+        timeframe = st.radio("Date window", ["7 days", "30 days", "90 days", "Full dataset", "Custom"], index=2)
+        if timeframe == "Custom":
+            dates = st.date_input("Start and end dates", (max(first, last - timedelta(days=29)), last),
+                                  min_value=first, max_value=last, format="YYYY-MM-DD")
+            if len(dates) != 2:
+                st.info("Choose both the start and end date.")
+                st.stop()
+            start, end = dates
+        else:
+            start = first if timeframe == "Full dataset" else max(first, last - timedelta(days=int(timeframe.split()[0]) - 1))
+            end = last
+        show_regimes = st.toggle("Highlight volatility regimes", value=True)
+        st.divider()
+        st.caption(f"Snapshot coverage · {first:%d %b %Y} – {last:%d %b %Y}")
+        st.markdown(f"[Coinbase data source]({SOURCE})")
+    return start, end, show_regimes
+
+
+def render_market(clean):
+    start, end, show_regimes = market_filters(clean)
+    view = market_window(clean, start, end)
+    if view.empty:
+        st.info("This date window has no candles. Choose a wider range.")
+        return
+
+    daily = view["Return"].dropna()
+    change = 100 * (view["Price"].iloc[-1] / view["Price"].iloc[0] - 1) if len(view) > 1 else np.nan
+    metric1, metric2, metric3, metric4 = st.columns(4)
+    metric1.metric("Last close", f"${view['Price'].iloc[-1]:,.2f}", border=True, help="Closing price on the last selected candle.")
+    metric2.metric("Window change", percent(change, signed=True), border=True, help="Percentage change from first close to last close.")
+    metric3.metric("Volatility index", percent(daily.std()), border=True, help="Sample standard deviation of daily log returns, in percent.")
+    metric4.metric("Average daily drift", percent(daily.mean(), signed=True), border=True, help="Mean daily log return within the selected interval.")
+    st.caption(f"{len(view):,} daily candles · {start:%d %b %Y} – {end:%d %b %Y} · USD")
+
+    with st.container(border=True):
+        st.subheader("Bitcoin closing price")
+        regime_note = " Orange markers show days in the upper volatility third." if show_regimes else ""
+        st.caption("Hover for a closing price. Drag to zoom and double-click to reset." + regime_note)
+        displayed = view if show_regimes else view.assign(Regime="Hidden")
+        draw(close_chart(displayed), "bitcoin_close")
+
+    left, right = st.columns(2)
+    with left.container(border=True):
+        st.subheader("Daily high vs low")
+        spreads = view["High"] - view["Low"]
+        widest_day = view.loc[spreads.idxmax(), "Date"]
+        st.caption(f"The widest daily range was ${spreads.max():,.0f} on {widest_day:%d %b %Y}.")
+        draw(range_chart(view), "bitcoin_range")
+    with right.container(border=True):
+        st.subheader("Volume and price movement")
+        pairs = view[["Volume", "Return"]].dropna()
+        correlation = pairs["Volume"].corr(pairs["Return"].abs()) if len(pairs) >= 3 else np.nan
+        if np.isfinite(correlation):
+            direction = "little linear association" if abs(correlation) < 0.2 else ("a positive association" if correlation > 0 else "a negative association")
+            st.caption(f"Volume and absolute returns show {direction} in this window (Pearson r = {correlation:+.2f}).")
+        else:
+            st.caption("Choose a wider window with varying volume and returns to estimate their correlation.")
+        draw(volume_chart(view), "bitcoin_volume")
+
+    with st.container(border=True):
+        st.subheader("Stable and volatile periods")
+        if view["Rolling volatility"].notna().any():
+            stable = view["Regime"].eq("Stable").sum()
+            volatile = view["Regime"].eq("Volatile").sum()
+            st.caption(f"{stable} stable days and {volatile} volatile days. The labels use the lower and upper thirds of this window’s 7-day volatility values.")
+            draw(volatility_chart(displayed), "bitcoin_volatility")
+        else:
+            st.info("The chart needs seven consecutive daily returns. Try a later or wider range.")
+
+    st.download_button("Download this window as CSV", export_market(view), "bitcoin-market-window.csv", "text/csv")
+
+
+def simulation_controls():
+    with st.sidebar:
+        st.markdown("### Simulation controls")
+        st.caption("Changes update both paths and their metrics.")
+        pattern = st.selectbox("Price pattern", PATTERNS, index=3)
+        amplitude = st.slider("Amplitude (%)", 0.0, 20.0, 6.0, 0.5,
+                              help="Size of the swing in log-price percentage points.")
+        frequency = st.slider("Frequency", 0.25, 6.0, 1.5, 0.25,
+                              help="Cycles per 30 days for a wave. For jumps, this also controls how often shocks happen.")
+        drift = st.slider("Drift (% per day)", -1.0, 1.0, 0.12, 0.01,
+                          help="Daily baseline slope, accumulated across the simulation.")
+        days = st.slider("Simulation days", 30, 180, 90, 15)
+        seed = st.number_input("Random seed", min_value=0, max_value=999999, value=42, step=1,
+                               help="Use the same seed to reproduce the same random jumps.")
+        st.divider()
+        overlay = st.toggle("Show drift baseline", value=True)
+    return simulate(pattern, amplitude, frequency, drift, days, seed), pattern, overlay
+
+
+def render_simulation():
+    values, pattern, overlay = simulation_controls()
+    returns = np.log(values[["Stable", "Volatile"]]).diff().mul(100)
+    vol = returns.std()
+    drift = returns.mean()
+    cards = st.columns(4)
+    cards[0].metric("Stable volatility", percent(vol["Stable"]), border=True)
+    cards[1].metric("Volatile volatility", percent(vol["Volatile"]), border=True)
+    cards[2].metric("Stable average daily drift", percent(drift["Stable"], signed=True), border=True)
+    cards[3].metric("Volatile average daily drift", percent(drift["Volatile"], signed=True), border=True)
+
+    with st.container(border=True):
+        st.subheader("Compare price paths")
+        st.caption(f"{pattern} · Both paths start at 100 and share the same baseline slope. The stable path uses one fifth of the swing.")
+        draw(simulation_chart(values, compare=True, overlay=overlay), "simulation_side_by_side")
+    with st.container(border=True):
+        st.subheader("Both paths on one chart")
+        st.caption("Set amplitude to zero to see both paths follow the drift baseline.")
+        draw(simulation_chart(values, overlay=overlay), "simulation_overlay")
+    with st.expander("How the model works"):
+        st.markdown("A sine or cosine wave gives repeating swings. Random jumps are seeded, signed shocks that accumulate. Wave + jumps blends them.")
+        st.latex(r"P_t=100\exp(D_t+k A S_t),\qquad D_t=\sum_{i=1}^{t} d_i")
+        st.markdown("Here A is the amplitude as a decimal, S is the selected swing, d is the daily baseline drift as a decimal, and k is 0.2 for the stable path or 1 for the volatile path. The sum is a discrete integral of the drift.")
+    st.download_button("Download simulated paths as CSV", values.to_csv(index=False).encode(), "simulated-price-paths.csv", "text/csv")
+
+
+def render_data(clean, preview, audit):
+    st.sidebar.markdown("### Dataset and methods")
+    st.sidebar.caption("Inspect the original columns, then download the cleaned records for your own checks.")
+    with st.container(border=True):
+        st.subheader("Coinbase Exchange historical candles")
+        st.markdown(f"Daily BTC/USD candles from {clean['Date'].min():%d %B %Y} to {clean['Date'].max():%d %B %Y}. Prices are in USD and traded volume is in BTC. [Source documentation]({SOURCE}).")
+        first, second, third = st.columns(3)
+        first.metric("Raw dataset", f"{audit['raw_rows']} × {audit['raw_columns']}", border=True)
+        second.metric("Cleaned daily records", f"{audit['clean_rows']}", border=True)
+        third.metric("Missing calendar dates", f"{audit['calendar_gaps']}", border=True)
+        st.caption(f"Rows removed · {audit['missing']} missing or unparseable · {audit['invalid']} invalid price or volume · {audit['duplicate']} duplicate dates")
+        st.markdown("**First five source records**")
+        st.dataframe(preview, hide_index=True, width="stretch", column_config={"Timestamp": st.column_config.NumberColumn(format="%d")})
+    with st.container(border=True):
+        st.subheader("Cleaning and derived fields")
+        st.markdown("""
+1. Load the CSV and inspect its shape and first five rows.
+2. Convert Unix timestamps to UTC dates and rename `Close` to `Price`.
+3. Drop incomplete and nonnumeric records, impossible OHLC ranges, negative volume and duplicate days. Sort in date order.
+4. Compute daily log returns only between consecutive dates. Compute the rolling sample standard deviation after seven consecutive daily returns.
+5. Filter the chart window and use the selected window’s rolling volatility values to label stable and volatile periods. Rolling calculations can use earlier candles in the snapshot.
+        """)
+        st.latex(r"r_t=100\ln(P_t/P_{t-1}),\qquad \mathrm{volatility}=s(r_t),\qquad \mathrm{average\ drift}=\overline{r_t}")
+        st.caption("Here s is the sample standard deviation. Volatility and average drift are daily and expressed as percentages.")
+        st.markdown("**First seven cleaned records**")
+        st.dataframe(clean[["Date", "Open", "High", "Low", "Price", "Volume"]].head(7), hide_index=True,
+                     width="stretch", column_config={"Date": st.column_config.DatetimeColumn(format="YYYY-MM-DD")})
+        all_rows = market_window(clean, clean["Date"].min().date(), clean["Date"].max().date())
+        st.download_button("Download full cleaned dataset", export_market(all_rows), "bitcoin-cleaned.csv", "text/csv")
+
+
+sidebar_brand()
+page = st.segmented_control("Dashboard view", ["Market explorer", "Simulation lab", "Data & methods"],
+                            default="Market explorer", selection_mode="single", required=True,
+                            label_visibility="collapsed", key="dashboard_view")
+hero(page)
+
+if page == "Simulation lab":
+    render_simulation()
+else:
+    try:
+        cleaned, raw_preview, cleaning_audit = dataset()
+    except (OSError, ValueError) as error:
+        st.error(f"The bundled market dataset could not be loaded. {error}")
+        st.stop()
+
+    if page == "Data & methods":
+        render_data(cleaned, raw_preview, cleaning_audit)
+    else:
+        render_market(cleaned)
+
+st.html('<div class="lab-footer">Volatility Lab <span>·</span> Mathematics for AI-II</div>')

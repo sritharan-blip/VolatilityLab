@@ -1,0 +1,143 @@
+:root {
+  --lab-ink: #17372a;
+  --lab-muted: #52675a;
+  --lab-border: #dce4d9;
+}
+[data-testid="stAppViewContainer"] {
+  background: #f5f7f1;
+}
+[data-testid="stHeader"] {
+  background: rgba(245, 247, 241, .95);
+}
+[data-testid="stSidebar"] {
+  border-right: 1px solid #dce4d9;
+}
+[data-testid="stSidebarContent"] {
+  background: #edf2e9;
+}
+[data-testid="stMainBlockContainer"] {
+  max-width: 1390px;
+  padding: 3.6rem clamp(1rem, 3.6vw, 3.25rem) 2.15rem;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+  padding-top: .7rem;
+}
+.lab-brand {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .4rem 0 1.2rem;
+  border-bottom: 1px solid #d6dfd3;
+  color: var(--lab-ink);
+}
+.brand-symbol {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #206243;
+  color: #f5fbd4;
+  font-size: 23px;
+}
+.lab-brand b { display: block; font-size: 1.07rem; letter-spacing: -.025em; }
+.lab-brand small { display: block; color: var(--lab-muted); font-size: .72rem; }
+.lab-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 182px;
+  isolation: isolate;
+  padding: clamp(1.25rem, 3.5vw, 2.4rem);
+  border: 1px solid #204936;
+  border-radius: 23px;
+  background: radial-gradient(ellipse at 88% 40%, #326b49 0%, transparent 53%), linear-gradient(110deg, #102e23, #174934);
+}
+.hero-content { z-index: 1; }
+.hero-course {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .48rem;
+  color: #d3eeae;
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+.hero-course span { width: 3px; height: 3px; background: currentColor; border-radius: 50%; }
+.lab-hero h1 {
+  margin: .28rem 0 .18rem;
+  padding: 0;
+  color: #fffdf4;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.05rem, 4.4vw, 4.15rem);
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+.lab-hero p { margin: .6rem 0 0; font-size: .95rem; color: #d9e8d9; max-width: 45ch; }
+.hero-decoration {
+  position: absolute;
+  left: 80%;
+  top: 53%;
+  width: 123px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.hero-decoration::before, .hero-decoration::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  border: 1px solid #b6d38d55;
+  border-radius: 50%;
+}
+.hero-decoration::after {
+  inset: -43px;
+  border-style: dashed;
+  border-color: #bdde9c57;
+  box-shadow: 0 0 0 21px #c3e2a517, 0 0 0 46px #c3e2a512, 0 0 0 74px #c3e2a50d;
+}
+.hero-coin {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 5px double #ffefae;
+  background: radial-gradient(circle at 20% 18%, #fceeac 0%, #e8c96d 54%, #aa7a31 100%);
+  box-shadow: 0 12px 24px #061c1299, inset 0 0 0 5px #76541540;
+  color: #5c441d;
+  transform: rotate(-13deg);
+  font: 61px Georgia, serif;
+}
+[data-testid="stSegmentedControl"] { margin-bottom: .15rem; }
+[data-testid="stSegmentedControl"] button { font-weight: 640; min-height: 2.5rem; }
+[data-testid="stMetric"] {
+  background: #fffef9;
+  border-radius: 15px;
+  border-color: var(--lab-border);
+  box-shadow: 0 3px 8px #17372a06;
+}
+[data-testid="stMetricLabel"] p { color: var(--lab-muted); font-weight: 640; }
+[data-testid="stMetricValue"] { font-size: clamp(1.15rem, 2.15vw, 1.85rem); color: var(--lab-ink); }
+[data-testid="stVerticalBlockBorderWrapper"] > div[style*="border"] { border-color: var(--lab-border); }
+[data-testid="stVerticalBlock"]:has(> [data-testid="stPlotlyChart"]) { min-width: 0; }
+[data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stPlotlyChart"]) > div,
+[data-testid="stVerticalBlock"][height="stretch"] { min-width: 0; }
+[data-testid="stVerticalBlock"]:has(> [data-testid="stPlotlyChart"]) h3 { letter-spacing: -.036em; }
+[data-testid="stCaptionContainer"] p { color: var(--lab-muted); }
+.lab-footer {
+  border-top: 1px solid var(--lab-border);
+  padding: 1rem 0 .1rem;
+  color: var(--lab-muted);
+  font-size: .76rem;
+}
+.lab-footer span { padding: 0 .2rem; }
+@media (max-width: 770px) {
+  .hero-decoration { opacity: .24; left: 95%; scale: .8; }
+  .lab-hero { min-height: 148px; }
+  [data-testid="stMainBlockContainer"] { padding-top: 3.4rem; }
+}
