@@ -1,6 +1,7 @@
 """Volatility Lab Streamlit dashboard for Mathematics for AI-II, FA-2."""
 
 from datetime import timedelta
+from hashlib import blake2s
 from pathlib import Path
 
 import numpy as np
@@ -26,10 +27,22 @@ def percent(value, signed=False):
 
 
 def draw(fig, key):
-    st.plotly_chart(fig, theme=None, width="stretch", key=key, config={
+    # Remount only the changed chart so its chronological reveal can run again.
+    revision = blake2s(fig.to_json().encode(), digest_size=6).hexdigest()
+    replay_key = f"replays_{key}"
+    def replay():
+        st.session_state[replay_key] = st.session_state.get(replay_key, 0) + 1
+    generation = st.session_state.get(replay_key, 0)
+    st.plotly_chart(fig, theme=None, width="stretch", key=f"{key}_{revision}_{generation}", config={
         "displaylogo": False, "scrollZoom": False, "modeBarButtonsToRemove": ["lasso2d", "select2d"],
         "toImageButtonOptions": {"filename": key, "scale": 2},
     })
+    st.button("Replay chart", icon=":material/replay:", key=f"replay_{key}", on_click=replay)
+
+
+@st.cache_data
+def ribbon_markup():
+    return Path(__file__).with_name("ribbon.svg").read_text(encoding="utf-8")
 
 
 def hero(page):
@@ -41,7 +54,7 @@ def hero(page):
     title, description = titles[page]
     st.html(f"""
         <header class="lab-hero" data-scene="{page}">
-          <div class="hero-art" aria-hidden="true"><canvas class="ribbon"></canvas></div>
+          <div class="hero-art" aria-hidden="true">{ribbon_markup()}</div>
           <div class="hero-content">
             <div class="hero-course">MATHEMATICS FOR AI-II <i></i> FA–02</div>
             <h1>{title}</h1><p>{description}</p>
@@ -100,7 +113,7 @@ def render_market(clean):
 
     with st.container(border=True):
         st.subheader("Bitcoin closing price")
-        regime_note = " Orange markers show days in the upper volatility third." if show_regimes else ""
+        regime_note = " Violet markers show days in the upper volatility third." if show_regimes else ""
         st.caption("Hover for a closing price. Drag to zoom and double-click to reset." + regime_note)
         displayed = view if show_regimes else view.assign(Regime="Hidden")
         draw(close_chart(displayed), "bitcoin_close")
@@ -213,24 +226,29 @@ def render_data(clean, preview, audit):
 
 
 sidebar_brand()
-st.html(Path(__file__).with_name("motion.html"), unsafe_allow_javascript=True)
+with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", key="lab_toolbar"):
+    st.html('<div class="lab-sign"><span class="lab-glyph" aria-hidden="true"><b></b><b></b><b></b></span>Volatility Lab</div>', width="content")
+    night = st.toggle("Night mode", value=True, key="night_mode", bind="query-params")
+st.html(f'<span class="theme-marker" data-mode="{"night" if night else "day"}"></span>')
 page = st.segmented_control("Dashboard view", ["Market explorer", "Simulation lab", "Data & methods"],
                             default="Market explorer", selection_mode="single", required=True,
                             label_visibility="collapsed", key="dashboard_view")
-hero(page)
+scene = {"Market explorer": "market", "Simulation lab": "simulation", "Data & methods": "data"}[page]
+with st.container(key=f"scene_{scene}"):
+    hero(page)
 
-if page == "Simulation lab":
-    render_simulation()
-else:
-    try:
-        cleaned, raw_preview, cleaning_audit = dataset()
-    except (OSError, ValueError) as error:
-        st.error(f"The bundled market dataset could not be loaded. {error}")
-        st.stop()
-
-    if page == "Data & methods":
-        render_data(cleaned, raw_preview, cleaning_audit)
+    if page == "Simulation lab":
+        render_simulation()
     else:
-        render_market(cleaned)
+        try:
+            cleaned, raw_preview, cleaning_audit = dataset()
+        except (OSError, ValueError) as error:
+            st.error(f"The bundled market dataset could not be loaded. {error}")
+            st.stop()
+
+        if page == "Data & methods":
+            render_data(cleaned, raw_preview, cleaning_audit)
+        else:
+            render_market(cleaned)
 
 st.html('<div class="lab-footer">Volatility Lab <span>·</span> Mathematics for AI-II</div>')
