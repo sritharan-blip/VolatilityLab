@@ -476,37 +476,30 @@
   .stApp [data-testid="stMain"]::before {transition: none}
 }
 
-/* The clip occupies the coin area of the Overview hero. */
-.stApp .st-key-hero_stage {position: relative; isolation: isolate}
-.stApp .st-key-hero_stage > [data-testid="stElementContainer"]:has([data-testid="stVideo"]) {
+/* The video sits between the starfield and the foreground coins. */
+.overview-video {
   position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 72%;
-  width: min(390px, 43%, 36vh);
+  z-index: 2;
+  left: 52%;
+  top: 73%;
+  width: min(390px, 47%, 33vh);
   aspect-ratio: 1;
+  display: block;
+  object-fit: contain;
   transform: translate(-50%, -50%);
   mix-blend-mode: screen;
-  mask-image: radial-gradient(ellipse closest-side, #000 79%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side, #000 80%, transparent 100%);
   animation: pop .7s var(--ease) both;
 }
-.stApp .st-key-hero_stage [data-testid="stVideo"] {
-  width: 100%;
-  display: block;
-  border-radius: 0;
-}
-.stApp .st-key-hero_stage:has([data-testid="stVideo"]) .main-coin {opacity: 0}
-:root:has(.theme-marker[data-mode="day"]) .stApp .st-key-hero_stage > [data-testid="stElementContainer"]:has([data-testid="stVideo"]) {
+.coin-stage:has(.overview-video) .main-coin {opacity: 0}
+:root:has(.theme-marker[data-mode="day"]) .overview-video {
   mix-blend-mode: normal;
   mask-image: radial-gradient(ellipse closest-side, #000 59%, transparent 100%);
 }
 @media (max-width: 640px) {
-  .stApp .st-key-hero_stage > [data-testid="stElementContainer"]:has([data-testid="stVideo"]) {
-    top: 77%;
-    width: min(76%, 260px);
-  }
+  .overview-video {top: 77%; width: min(76%, 240px)}
 }
 @media (prefers-reduced-motion: reduce) {
-  .stApp .st-key-hero_stage > [data-testid="stElementContainer"]:has([data-testid="stVideo"]) {display: none}
-  .stApp .st-key-hero_stage:has([data-testid="stVideo"]) .main-coin {opacity: 1}
+  .overview-video {display: none}
+  .coin-stage:has(.overview-video) .main-coin {opacity: 1}
 }

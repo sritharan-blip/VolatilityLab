@@ -59,7 +59,7 @@ NAV_LABELS = {
 THEME_LABELS = {"day": ":material/light_mode: Day", "night": ":material/dark_mode: Night"}
 
 
-def hero():
+def hero(show_video):
     # This element stays mounted when the page changes so the same coins move between positions.
     copy = "".join(
         f'<div class="hero-copy {scene}"><h1>{heading}</h1><p>{description}</p></div>'
@@ -73,10 +73,17 @@ def hero():
             <div class="coin-face back"><b>₿</b></div>
         </div>
     """
+    coin_video = """
+        <video class="overview-video" aria-hidden="true" autoplay muted loop playsinline preload="metadata">
+            <source src="app/static/overview-coin.mp4" type="video/mp4">
+            <source src="https://raw.githubusercontent.com/sritharan-blip/VolatilityLab/main/static/overview-coin.mp4" type="video/mp4">
+        </video>
+    """ if show_video else ""
     st.html(f"""
         <header class="lab-hero">
             <div class="coin-stage" aria-hidden="true">
                 <div class="orbital-horizon"></div>
+                {coin_video}
                 <div class="coin-halo"></div>
                 <div class="coin-orbit"></div>
                 <div class="coin-route main-coin"><div class="coin-float">{token}</div></div>
@@ -299,7 +306,7 @@ with st.container(horizontal=True, horizontal_alignment="distribute", vertical_a
 
 scene = SCENES[page][0]
 st.html(f'<span class="theme-marker" data-mode="{appearance}" data-scene="{scene}"></span>')
-hero()
+hero(show_video=scene == "market")
 with st.container(key=f"scene_{scene}", gap="large"):
     if page == "Simulation lab":
         render_simulation()
