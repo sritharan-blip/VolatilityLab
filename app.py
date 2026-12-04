@@ -34,19 +34,19 @@ def draw(fig, key):
 
 def hero(page):
     titles = {
-        "Market explorer": ("The Bitcoin volatility lab", "Explore real Bitcoin price swings, then model them yourself."),
-        "Simulation lab": ("Build a price swing", "Change the wave, add jumps and compare both paths from the same starting point."),
-        "Data & methods": ("From candles to insights", "Inspect the source data, the cleaning steps and the maths behind each chart."),
+        "Market explorer": ("Bitcoin volatility", "Explore real Bitcoin price swings, then model them yourself."),
+        "Simulation lab": ("Price simulation", "Change the wave, add jumps and compare both paths from the same starting point."),
+        "Data & methods": ("Data & methodology", "Inspect the source data, the cleaning steps and the maths behind each chart."),
     }
     title, description = titles[page]
     st.html(f"""
-        <div class="lab-hero">
+        <header class="lab-hero" data-scene="{page}">
+          <div class="hero-art" aria-hidden="true"><canvas class="ribbon"></canvas></div>
           <div class="hero-content">
-            <div class="hero-course">MATHEMATICS FOR AI-II <span></span> FORMATIVE ASSESSMENT 2</div>
+            <div class="hero-course">MATHEMATICS FOR AI-II <i></i> FA–02</div>
             <h1>{title}</h1><p>{description}</p>
           </div>
-          <div class="hero-decoration" aria-hidden="true"><div class="hero-coin">₿</div></div>
-        </div>
+        </header>
     """)
 
 
@@ -213,6 +213,7 @@ def render_data(clean, preview, audit):
 
 
 sidebar_brand()
+st.html(Path(__file__).with_name("motion.html"), unsafe_allow_javascript=True)
 page = st.segmented_control("Dashboard view", ["Market explorer", "Simulation lab", "Data & methods"],
                             default="Market explorer", selection_mode="single", required=True,
                             label_visibility="collapsed", key="dashboard_view")

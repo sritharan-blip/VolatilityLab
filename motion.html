@@ -1,0 +1,133 @@
+<div class="lab-top">
+  <div class="lab-sign"><span class="lab-glyph" aria-hidden="true"><b></b><b></b><b></b></span> Volatility Lab</div>
+  <button class="mode-switch" type="button" role="switch" aria-label="Night mode" aria-checked="true"><span class="mode-icon" aria-hidden="true">☾</span><span class="mode-label">Night mode</span></button>
+</div>
+<script>
+(() => {
+  const root = document.documentElement;
+  if (window.volatilityMotion) { window.volatilityMotion.refresh(); return; }
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let theme = "night";
+  try { theme = localStorage.getItem("vl-appearance") === "day" ? "day" : "night"; } catch {}
+  const charts = new WeakMap();
+  let canvas, canvasVisible = false, frame = 0, phase = 0, lastPaint = 0;
+  function paintTheme() {
+    root.dataset.vlTheme = theme;
+    document.querySelectorAll(".mode-switch").forEach(button => {
+      const night = theme === "night";
+      button.setAttribute("aria-checked", String(night));
+      const label = night ? "Night mode" : "Day mode";
+      if (button.querySelector(".mode-label").textContent !== label) {
+        button.querySelector(".mode-label").textContent = label;
+        button.querySelector(".mode-icon").textContent = night ? "☾" : "☀";
+      }
+    });
+  }
+  // A projected helical ribbon, drawn locally at a capped pixel density.
+  function paintRibbon(now) {
+    frame = 0;
+    if (!canvas || !canvas.isConnected || !canvasVisible || document.hidden) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio || 1, 1.5);
+    if (w && h && (now-lastPaint > 30 || reduced.matches)) {
+      if (canvas.width !== Math.round(w*ratio) || canvas.height !== Math.round(h*ratio)) {
+        canvas.width = Math.round(w*ratio); canvas.height = Math.round(h*ratio);
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      phase += reduced.matches ? 0 : Math.min(now-lastPaint,65)*.00032;
+      lastPaint = now;
+      ctx.setTransform(ratio,0,0,ratio,0,0); ctx.clearRect(0,0,w,h);
+      const night = theme === "night";
+      for(let ring=0; ring<85; ring++){
+        const t=ring/84, twist=t*6.7+phase;
+        const cx=w*(.02+1.05*t), cy=h*(.51+.20*Math.sin(t*5.6+phase*.8));
+        const radius=h*(.23+.10*Math.sin(t*Math.PI));
+        ctx.beginPath();
+        for(let j=0;j<=70;j++){
+          const angle=j*Math.PI/35;
+          const ripple=1+.12*Math.cos(3*angle+twist);
+          const x=radius*ripple*Math.cos(angle)*(.52+.30*Math.sin(twist));
+          const y=radius*ripple*Math.sin(angle);
+          const rot=.52*Math.cos(twist);
+          const px=cx+x*Math.cos(rot)-y*Math.sin(rot), py=cy+y*Math.cos(rot)+x*Math.sin(rot);
+          if(j)ctx.lineTo(px,py); else ctx.moveTo(px,py);
+        }
+        ctx.strokeStyle='hsla('+(182+85*t)+', '+(night?90:72)+'%, '+(night?70:39)+'%, '+(.36+.46*Math.sin(t*Math.PI))+')';
+        ctx.lineWidth=1;ctx.stroke();
+      }
+    }
+    if (!reduced.matches) frame=requestAnimationFrame(paintRibbon);
+  }
+  function wakeRibbon() { if (!frame) frame=requestAnimationFrame(paintRibbon); }
+  const ribbonObserver=new IntersectionObserver(entries=>{
+    canvasVisible=entries[entries.length-1].isIntersecting; wakeRibbon();
+  });
+  function playChart(plot) {
+    if(reduced.matches || !plot.isConnected) return;
+    const layers=plot.querySelectorAll(".scatterlayer,.barlayer");
+    for(const layer of layers) {
+      layer.getAnimations().filter(a=>a.id==="vl-trace").forEach(a=>a.cancel());
+      const reveal=layer.animate([{clipPath:"inset(-30% 100% -30% -1%)"},{clipPath:"inset(-30% -2% -30% -1%)"}],
+        {duration:1850,easing:"cubic-bezier(.26,.06,.24,1)"});
+      reveal.id="vl-trace";
+    }
+    for(const bar of plot.querySelectorAll(".barlayer .point path")){
+      bar.style.transformBox="fill-box";bar.style.transformOrigin="center bottom";
+      const grow=bar.animate([{transform:"scaleY(.04)"},{transform:"scaleY(1)"}],{duration:650,easing:"ease-out"});grow.id="vl-trace";
+    }
+  }
+  function syncChart(plot, visible) {
+    const state=charts.get(plot);
+    if(!state || !visible || !plot.querySelector(".main-svg")) return;
+    const signature=Array.from(plot.querySelectorAll(".js-line,.barlayer .point path"),p=>p.getAttribute("d")).join("|");
+    if(signature && state.signature!==signature){state.signature=signature;playChart(plot);}
+  }
+  const chartObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    const state=charts.get(entry.target);if(state){state.visible=entry.isIntersecting;syncChart(entry.target,state.visible);}
+  }),{threshold:.12});
+  function refresh() {
+    paintTheme();
+    const next=document.querySelector(".ribbon");
+    if(next!==canvas){
+      if(canvas)ribbonObserver.unobserve(canvas);
+      canvas=next;canvasVisible=false;
+      if(canvas){ribbonObserver.observe(canvas);}
+    }
+    document.querySelectorAll(".js-plotly-plot").forEach(plot=>{
+      if(!plot.on || !plot.querySelector(".main-svg"))return;
+      let state=charts.get(plot);
+      if(!state){
+        state={signature:"",visible:false};charts.set(plot,state);chartObserver.observe(plot);
+        plot.on("plotly_afterplot",()=>syncChart(plot,state.visible));
+      }
+      const host=plot.closest('[data-testid="stPlotlyChart"]');
+      if(!host)return;
+      const wrapper=host.closest('[data-testid="stElementContainer"]');
+      if(wrapper && !wrapper.querySelector(".replay")){
+        const btn=document.createElement("button");btn.type="button";btn.className="replay";btn.textContent="↻  Replay chart";
+        btn.addEventListener("click",()=>playChart(wrapper.querySelector(".js-plotly-plot") || plot));
+        wrapper.appendChild(btn);
+      }
+      const panel=host.closest('[data-testid="stVerticalBlock"]');
+      if(panel && panel.querySelector("h3"))panel.classList.add("lab-panel");
+      syncChart(plot,state.visible);
+    });
+  }
+  document.addEventListener("click",event=>{
+    if(!event.target.closest(".mode-switch"))return;
+    theme=theme==="night"?"day":"night";
+    try {localStorage.setItem("vl-appearance",theme);}catch{}
+    paintTheme();wakeRibbon();
+    if(!reduced.matches)document.querySelector(".lab-hero")?.animate([{opacity:.78},{opacity:1}],{duration:390});
+  });
+  document.addEventListener("visibilitychange",wakeRibbon); reduced.addEventListener("change",wakeRibbon);
+  let scheduled=false;
+  const observer=new MutationObserver(records=>{
+    if(scheduled || !records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1 && !n.closest?.(".hoverlayer,.modebar,.draglayer"))))return;
+    scheduled=true;requestAnimationFrame(()=>{scheduled=false;refresh();});
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  window.volatilityMotion={refresh};refresh();
+})();
+</script>
