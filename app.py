@@ -1,5 +1,6 @@
 """Volatility Lab Streamlit dashboard for Mathematics for AI-II, FA-2."""
 
+from base64 import b64encode
 from datetime import timedelta
 from hashlib import blake2s
 from pathlib import Path
@@ -12,7 +13,10 @@ from charts import close_chart, range_chart, simulation_chart, volatility_chart,
 
 
 st.set_page_config(page_title="Volatility Lab", page_icon="📈", layout="wide", initial_sidebar_state="auto")
-st.html(Path(__file__).with_name("style.css"))
+asset_dir = Path(__file__).parent
+starfield = b64encode((asset_dir / "silver-nebula.webp").read_bytes()).decode("ascii")
+st.html(f"<style>:root{{--stars:url(data:image/webp;base64,{starfield})}}</style>")
+st.html(asset_dir / "style.css")
 
 
 @st.cache_data
@@ -72,6 +76,7 @@ def hero():
     st.html(f"""
         <header class="lab-hero">
             <div class="coin-stage" aria-hidden="true">
+                <div class="orbital-horizon"></div>
                 <div class="coin-halo"></div>
                 <div class="coin-orbit"></div>
                 <div class="coin-route main-coin"><div class="coin-float">{token}</div></div>
@@ -127,16 +132,29 @@ def render_market(clean):
 
     daily = view["Return"].dropna()
     change = 100 * (view["Price"].iloc[-1] / view["Price"].iloc[0] - 1) if len(view) > 1 else np.nan
-    metric1, metric2, metric3, metric4 = st.columns(4)
-    metric1.metric("Last close", f"${view['Price'].iloc[-1]:,.2f}", border=True, help="Closing price on the last selected candle.")
-    metric2.metric("Window change", percent(change, signed=True), border=True, help="Percentage change from first close to last close.")
-    metric3.metric("Volatility index", percent(daily.std()), border=True, help="Sample standard deviation of daily log returns, in percent.")
-    metric4.metric("Average daily drift", percent(daily.mean(), signed=True), border=True, help="Mean daily log return within the selected interval.")
+    with st.container(key="market_snapshot"):
+        close, change_card, volatility, drift = st.columns([1.42, 1, 1, 1])
+        close.metric(
+            "Last close", f"${view['Price'].iloc[-1]:,.2f}", border=True,
+            help="Closing price on the last selected candle.",
+        )
+        change_card.metric(
+            "Window change", percent(change, signed=True), border=True,
+            help="Percentage change from first close to last close.",
+        )
+        volatility.metric(
+            "Volatility index", percent(daily.std()), border=True,
+            help="Sample standard deviation of daily log returns, in percent.",
+        )
+        drift.metric(
+            "Average daily drift", percent(daily.mean(), signed=True), border=True,
+            help="Mean daily log return within the selected interval.",
+        )
     st.caption(f"{len(view):,} daily candles · {start:%d %b %Y} – {end:%d %b %Y} · USD")
 
     with st.container(border=True):
         st.subheader("Bitcoin closing price")
-        regime_note = " Violet markers show days in the upper volatility third." if show_regimes else ""
+        regime_note = " Blue markers show days in the upper volatility third." if show_regimes else ""
         st.caption("Hover for a closing price. Drag to zoom and double-click to reset." + regime_note)
         displayed = view if show_regimes else view.assign(Regime="Hidden")
         draw(close_chart(displayed), "bitcoin_close")

@@ -1,34 +1,34 @@
 :root {
-  --bg: #edf1f9;
-  --surface: #fbfcff;
-  --raised: #e7edf7;
-  --text: #182339;
-  --muted: #4b5b73;
-  --line: #cfd8e9;
-  --accent: #80510f;
+  --bg: #e9eef4;
+  --surface: #fcfdff;
+  --raised: #dce5ee;
+  --text: #151e2c;
+  --muted: #3e4d62;
+  --line: #c6d0df;
+  --accent: #314d73;
   --focus: #075897;
-  --glass: #f7f9ffd4;
-  --lens: #fdfdffee;
+  --glass: #f5f9ffce;
+  --lens: #ffffffed;
   --shine: #ffffff;
-  --header: #edf1f9f2;
+  --header: #e9eef4f2;
   --shadow: 0 12px 34px #273e7014;
   --ease: cubic-bezier(.22,.8,.24,1);
   --spring: cubic-bezier(.18,.8,.25,1.12);
 }
 
 :root:has(.theme-marker[data-mode="night"]) {
-  --bg: #080b14;
-  --surface: #101724;
-  --raised: #1a2334;
-  --text: #f2f5fc;
-  --muted: #a8b6cf;
-  --line: #2c3a50;
-  --accent: #ffcb80;
-  --focus: #8ec5ff;
-  --glass: #172135d9;
-  --lens: #364a6ed9;
-  --shine: #b4d4ff54;
-  --header: #080b14ed;
+  --bg: #070a11;
+  --surface: #111725;
+  --raised: #1d2736;
+  --text: #f3f6ff;
+  --muted: #b7c5d9;
+  --line: #475468;
+  --accent: #e2ecfb;
+  --focus: #acd2ff;
+  --glass: #202b3db8;
+  --lens: #51647ecb;
+  --shine: #e9f4ff69;
+  --header: #070a11ed;
   --shadow: 0 14px 34px #02040b59;
 }
 
@@ -86,9 +86,9 @@
 }
 .lab-glyph, .brand-symbol {
   display: grid; place-items: center; width: 29px; height: 29px; border-radius: 10px;
-  border: 1px solid #e5ad60; box-shadow: inset 0 1px 1px #ffdf9e, 0 1px 7px #a86b3e35;
-  background: linear-gradient(135deg,#ffe0a3,#f0b461 61%,#c98337);
-  color: #352411; font: 760 1.12rem/1 system-ui,sans-serif;
+  border: 1px solid #b0bfd3; box-shadow: inset 0 1px 1px #f8ffff, 0 1px 7px #becfe735;
+  background: linear-gradient(135deg,#f9fcff,#c4d0e0 61%,#7186a1);
+  color: #142134; font: 760 1.12rem/1 system-ui,sans-serif;
 }
 .lab-sign .lab-glyph::before {content: "₿"}
 .lab-glyph b {display: none}
@@ -146,34 +146,46 @@
 .lab-hero {
   position: relative;
   isolation: isolate;
-  display: flex;
-  align-items: center;
-  min-height: clamp(260px,29vw,385px);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: clamp(345px,38vw,500px);
   overflow: hidden;
-  border: 1px solid #7286ac55;
-  border-radius: 26px;
-  padding: clamp(1.45rem,4.5vw,4rem);
-  box-shadow: var(--shadow);
-  background: #0b1224;
+  border: 1px solid #9fadc658;
+  border-radius: 30px;
+  padding: clamp(1.7rem,4.4vw,4rem) 1rem 0;
+  box-shadow: inset 0 1px 0 #f1f6ff2b, var(--shadow);
+  background-color: #070b14;
 }
 .lab-hero::before, .lab-hero::after {
   content: ""; position: absolute; inset: 0; z-index: -2;
+  background-size: cover;
+  background-position: center 43%;
 }
 .lab-hero::before {
-  background: radial-gradient(ellipse at 76% 100%,#2a55a6 0%,#19294e 41%,#111826 67%,#090d17 91%);
+  background-image: linear-gradient(180deg,#070b13b0 0%,transparent 48%,#080d1b40 74%,#070c16d0 100%), var(--stars);
 }
 .lab-hero::after {
-  background: radial-gradient(ellipse at 75% 105%,#a6bdec 0%,#d8e4fa 52%,#f9faff 92%);
+  background-image: linear-gradient(180deg,#eff5ff 0%,#d6e3f2a6 43%,#c1d0e582 65%,#d7e2f2da 100%), var(--stars);
   transition: opacity .56s ease;
 }
 :root:has(.theme-marker[data-mode="night"]) .lab-hero::after {opacity: 0}
-.lab-hero .hero-content {position: relative; z-index: 1; max-width: min(57%,590px)}
-.hero-course {
-  color: var(--accent);
-  font: 720 .67rem/1.35 monospace;
-  letter-spacing: .12em;
+.lab-hero .hero-content {
+  position: relative; z-index: 1; max-width: min(100%,760px);
+  text-align: center; pointer-events: none;
 }
-.hero-course i {width: 18px; height: 1px; background: currentColor}
+.hero-course {
+  display: inline-flex;
+  color: var(--accent);
+  font: 670 .64rem/1.35 ui-monospace, monospace;
+  letter-spacing: .14em;
+  padding: .36rem .65rem;
+  background-color: var(--glass);
+  box-shadow: inset 0 1px 0 var(--shine);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+.hero-course i {width: 14px; height: 1px; background-color: currentColor; opacity: .55}
 .hero-copy {display: none}
 :root:has([data-scene="market"]) .hero-copy.market,
 :root:has([data-scene="simulation"]) .hero-copy.simulation,
@@ -182,26 +194,41 @@
 }
 .stApp .lab-hero h1 {
   padding: 0;
-  margin: .66rem 0 0;
-  max-width: 10ch;
-  font: 720 clamp(2.1rem,5.7vw,5.8rem)/.98 system-ui,sans-serif;
+  margin: .55rem 0 0;
+  font: 690 clamp(2.35rem,6.8vw,6.1rem)/1.01 system-ui,sans-serif;
   letter-spacing: -.079em;
 }
-.stApp .lab-hero p {margin: .85rem 0 0; max-width: 38ch; color: var(--muted); font-size: clamp(.86rem,1.5vw,1rem); line-height: 1.55}
+:root:has(.theme-marker[data-mode="night"]) .lab-hero h1 {text-shadow: 0 1px 23px #c5deff29}
+.stApp .lab-hero p {
+  margin: .65rem auto 0;
+  max-width: 51ch;
+  color: var(--muted);
+  font-size: clamp(.84rem,1.5vw,1rem);
+  line-height: 1.5;
+}
 
 .coin-stage {
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size;
-  mask-image: linear-gradient(90deg,transparent 24%,#000 49%);
+  position: absolute; inset: 0; overflow: hidden;
+  pointer-events: none; container-type: inline-size;
 }
 .coin-halo {
   position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 80% 46%,#fff8e060,transparent 34%),
-    linear-gradient(140deg,transparent 60%,#93d5ff35 74%,transparent 88%);
+  background: radial-gradient(ellipse at 51% 78%,#e0f1ff4f,transparent 33%);
+  mask-image: linear-gradient(transparent 37%,#000 73%);
+}
+.orbital-horizon {
+  position: absolute;
+  top: 87%; left: 50%; width: 119%; height: 43%;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 0 0;
+  border-top: 1px solid #e8f7ff9e;
+  box-shadow: 0 -5px 24px #bfd8ff3b, 0 -23px 85px #98bbef2e, inset 0 12px 38px #a5c4f754;
+  background: linear-gradient(#7f9ec53d,transparent 61%);
 }
 .coin-orbit {
   position: absolute;
-  left: 76%; top: 56%;
-  width: 54%; height: 57%;
+  left: 64%; top: 75%;
+  width: 70%; height: 32%;
   border: 1px solid #ceddf655;
   border-radius: 50%;
   transform: translate(-50%,-50%) rotate(-14deg);
@@ -213,12 +240,12 @@
   border-radius: inherit; border: 1px solid #cfe8ff40;
 }
 .coin-route {
-  --size: clamp(105px,24cqw,315px);
-  --radius: 25cqw;
+  --size: clamp(108px,19cqw,245px);
+  --radius: 7cqw;
   --bearing: -24deg;
   --tilt: -15deg;
   --spin-duration: 7s;
-  position: absolute; top: 50%; left: 50%;
+  position: absolute; top: 71%; left: 50%;
   width: var(--size); aspect-ratio: 1;
   /* Squash only the orbit, then cancel the squash before tilting the coin. */
   transform: scaleY(.46) rotate(var(--bearing)) translateX(var(--radius))
@@ -227,11 +254,11 @@
   transition: transform 1.15s var(--ease), opacity .65s ease;
 }
 .coin-route.small-coin {
-  --size: clamp(52px,10cqw,136px); --radius: 40cqw; --bearing: -14deg; --tilt: 17deg; --spin-duration: 8.3s;
+  --size: clamp(52px,10cqw,136px); --radius: 26cqw; --bearing: -15deg; --tilt: 17deg; --spin-duration: 8.3s;
   opacity: .73;
 }
 .coin-route.far-coin {
-  --size: clamp(40px,6.4cqw,90px); --radius: 17cqw; --bearing: 31deg; --tilt: -20deg; --spin-duration: 6s;
+  --size: clamp(40px,6.4cqw,90px); --radius: 24cqw; --bearing: 196deg; --tilt: -20deg; --spin-duration: 6s;
   opacity: .44;
 }
 :root:has([data-scene="simulation"]) .coin-route {--bearing: 328deg; --radius: 0cqw; --tilt: 3deg; z-index: 1}
@@ -241,10 +268,7 @@
 :root:has([data-scene="data"]) .coin-route.small-coin {--bearing: -369deg; --radius: 31cqw}
 :root:has([data-scene="data"]) .coin-route.far-coin {--bearing: -314deg; --radius: 24cqw}
 :root:has([data-scene="simulation"],[data-scene="data"]) .coin-orbit {
-  left: 58%; transform: translate(-50%,-50%) rotate(12deg) scale(.84); opacity: .53;
-}
-:root:has([data-scene="simulation"],[data-scene="data"]) .coin-stage {
-  mask-image: linear-gradient(90deg,transparent 25%,#000 43%);
+  left: 50%; transform: translate(-50%,-50%) rotate(12deg) scale(.84); opacity: .53;
 }
 .coin-float {
   position: absolute; inset: 0; perspective: 650px;
@@ -262,38 +286,38 @@
 .far-coin .coin-spin {animation-delay: -3.1s}
 .coin-rim, .coin-face {position: absolute; inset: 0; border-radius: 50%}
 .coin-rim {
-  background: repeating-conic-gradient(from 2deg,#c5843f 0deg 2deg,#ffd090 2deg 3deg,#9d623b 3deg 4.1deg);
-  box-shadow: inset 0 1px 2px #fff1d1;
+  background: repeating-conic-gradient(from 2deg,#7e8ea3 0deg 2deg,#f3f9ff 2deg 3deg,#4b5b72 3deg 4.1deg);
+  box-shadow: inset 0 1px 2px #eef8ff;
   transform: translateZ(calc(var(--layer) * clamp(1px,.19cqw,2.4px)));
 }
 .coin-face {
   display: grid; place-items: center;
-  border: 2px solid #ffe4aa;
+  border: 2px solid #d2dfef;
   backface-visibility: hidden;
-  box-shadow: inset 0 0 8px #fff5cd, inset 0 0 17px #9b603e;
+  box-shadow: inset 0 0 8px #f7fcff, inset 0 0 17px #536581;
   background:
-    radial-gradient(ellipse at 23% 13%,#fff7dbf5,transparent 45%),
-    linear-gradient(137deg,#e7f2f8,#a0c9e8 27%,#f1ce98 55%,#b47952 77%,#f9ddab);
+    radial-gradient(ellipse at 23% 13%,#f8fcfff5,transparent 45%),
+    linear-gradient(137deg,#f9fcff,#a4b7cf 24%,#e8eef8 50%,#617c9c 76%,#e5eefb);
 }
 .coin-face.front {transform: translateZ(calc(5 * clamp(1px,.19cqw,2.4px)))}
 .coin-face.back {transform: rotateY(180deg) translateZ(calc(5 * clamp(1px,.19cqw,2.4px)))}
 .coin-face::before {
   content: ""; position: absolute; inset: 7%; border-radius: 50%;
-  border: 1px solid #fff3c4;
-  background: repeating-conic-gradient(from 3deg,#fff2c814 0deg 5deg,#81523d26 5deg 6deg);
-  box-shadow: 0 0 0 4px #fff3d23a, inset 0 0 17px #ac703a4f;
+  border: 1px solid #e7f0fd;
+  background: repeating-conic-gradient(from 3deg,#f0f7ff22 0deg 5deg,#32455e34 5deg 6deg);
+  box-shadow: 0 0 0 4px #f3faff62, inset 0 0 17px #45648253;
 }
 .coin-face::after {
   content: ""; position: absolute; inset: 12%; border-radius: 50%; pointer-events: none;
-  background: linear-gradient(132deg,transparent 19%,#ffffff84 39%,#f7ecff19 56%,transparent 65%);
-  box-shadow: inset 0 0 0 1px #fff6de75;
+  background: linear-gradient(132deg,transparent 19%,#ffffff84 39%,#bcd7ff32 56%,transparent 65%);
+  box-shadow: inset 0 0 0 1px #ebf6ff95;
 }
 .coin-face b {
   z-index: 1;
-  color: #432f27;
-  font: 750 clamp(2.6rem,15cqw,11.5rem)/1 system-ui,sans-serif;
+  color: #182539;
+  font: 750 clamp(2.6rem,11.5cqw,9rem)/1 system-ui,sans-serif;
   transform: rotate(12deg);
-  text-shadow: 1px 1px #fff5d9, 0 0 14px #fff5d7b8;
+  text-shadow: 1px 1px #f9fcff, 0 0 14px #effaffb8;
 }
 .small-coin .coin-face b {font-size: clamp(1.6rem,6.5cqw,5rem)}
 .far-coin .coin-face b {font-size: clamp(1.1rem,4.1cqw,3.5rem)}
@@ -306,7 +330,7 @@
 
 .stApp [data-testid="stMetric"] {
   position: relative; overflow: hidden;
-  background: var(--surface); border: 1px solid var(--line);
+  background-color: var(--surface); border: 1px solid var(--line);
   border-radius: 16px; box-shadow: var(--shadow); padding: 1rem;
   animation: pop .56s var(--spring) both;
 }
@@ -360,10 +384,8 @@
   .stApp .st-key-glass_dock [aria-label="Dashboard view"] {width: 100%}
   .stApp .st-key-glass_dock [role="radio"] p {font-size: .7rem}
   .stApp .st-key-glass_dock [aria-label="Color theme"] {min-width: 116px}
-  .lab-hero {min-height: 248px; align-items: end}
-  .lab-hero .hero-content {max-width: 78%}
-  .coin-stage {opacity: .72}
-  :root:has([data-scene="market"]) .coin-route.main-coin {--radius: 33cqw; --bearing: -52deg}
+  .lab-hero {min-height: 330px; padding-inline: .75rem}
+  .coin-route {top: 73%}
   [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;
   }
@@ -373,4 +395,44 @@
 @media (prefers-reduced-motion: reduce) {
   .stApp *, .stApp *::before, .stApp *::after {animation: none !important; transition: none !important; scroll-behavior: auto !important}
   .coin-spin {transform: rotateY(-25deg) rotateX(12deg)}
+}
+/* One shared sky stays mounted through tab and theme changes. */
+.stApp [data-testid="stMain"] {
+  isolation: isolate;
+}
+.stApp [data-testid="stMain"]::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,#070a1138 0%,#070a116c 45%,#070a11da 96%), var(--stars) center top / cover;
+  opacity: .04;
+  transition: opacity .55s ease;
+}
+:root:has(.theme-marker[data-mode="night"]) .stApp [data-testid="stMain"]::before {opacity: .85}
+.stApp .st-key-glass_dock {
+  background: linear-gradient(120deg,var(--shine),transparent 31%,transparent 73%,#9cb5d025), var(--glass);
+  box-shadow: inset 0 1px 0 var(--shine), inset 0 -1px 0 #aabbcc18, var(--shadow);
+}
+.stApp .st-key-market_snapshot [data-testid="stMetric"] {
+  min-height: 108px;
+  background-image: linear-gradient(150deg,#b4cbe22c,transparent 57%);
+  background-color: var(--glass);
+  box-shadow: inset 0 1px 0 #d8e9ff32, var(--shadow);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+.stApp .st-key-market_snapshot [data-testid="stColumn"]:first-child [data-testid="stMetric"] {
+  border-color: color-mix(in srgb,var(--line) 43%,var(--accent));
+  background-image: linear-gradient(135deg,#aabed04d,transparent 72%);
+}
+.stApp .st-key-market_snapshot [data-testid="stColumn"]:first-child [data-testid="stMetricValue"] {
+  font-size: clamp(1.38rem,2.9vw,2.75rem);
+}
+.stApp [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] [data-testid="stPlotlyChart"]) {
+  background-image: linear-gradient(147deg,#9fb9db15,transparent 28%);
+  box-shadow: inset 0 1px 0 #afc9e02e, var(--shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp [data-testid="stMain"]::before {transition: none}
 }

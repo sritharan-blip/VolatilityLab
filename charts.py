@@ -5,11 +5,11 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 
-GREEN = "#118995"
-ORANGE = "#b264ce"
-GOLD = "#ac64cf"
-INK = "#344563"
-GRID = "#d9dfef"
+GREEN = "#587689"
+ORANGE = "#667de0"
+GOLD = "#738bcc"
+INK = "#354255"
+GRID = "#d6dde7"
 
 
 def format_chart(fig, y_title, x_title="Date (UTC)", height=310, legend=False):
@@ -19,7 +19,7 @@ def format_chart(fig, y_title, x_title="Date (UTC)", height=310, legend=False):
         font=dict(family="Inter, Arial, sans-serif", color=INK, size=12),
         hovermode="x unified", showlegend=legend,
         legend=dict(orientation="h", y=1.08, x=0, yanchor="bottom"),
-        hoverlabel=dict(bgcolor="#242542", bordercolor="#242542", font_color="#ffffff"),
+        hoverlabel=dict(bgcolor="#202a39", bordercolor="#202a39", font_color="#ffffff"),
     )
     fig.update_xaxes(title_text=x_title, showgrid=False, automargin=True, linecolor=GRID, showline=True)
     fig.update_yaxes(title_text=y_title, gridcolor=GRID, zeroline=False, automargin=True)
@@ -47,7 +47,7 @@ def range_chart(view):
         chart.add_scatter(
             x=view["Date"], y=view[label], name=label, mode="lines+markers" if len(view) < 3 else "lines",
             line=dict(color=color, width=2), fill="tonexty" if label == "High" else None,
-            fillcolor="rgba(146,106,227,0.16)", hovertemplate="$%{y:,.2f}<extra></extra>",
+            fillcolor="rgba(110,137,196,0.16)", hovertemplate="$%{y:,.2f}<extra></extra>",
         )
     chart.update_yaxes(tickprefix="$", separatethousands=True)
     return format_chart(chart, "Price (USD)", legend=True)
@@ -56,7 +56,7 @@ def range_chart(view):
 def volume_chart(view):
     chart = make_subplots(specs=[[{"secondary_y": True}]])
     chart.add_bar(
-        x=view["Date"], y=view["Volume"], name="Volume", marker_color="#5899b2",
+        x=view["Date"], y=view["Volume"], name="Volume", marker_color="#7691a7",
         hovertemplate="%{y:,.0f} BTC<extra></extra>", secondary_y=False,
     )
     chart.add_scatter(
