@@ -240,12 +240,12 @@
   border-radius: inherit; border: 1px solid #cfe8ff40;
 }
 .coin-route {
-  --size: clamp(108px,19cqw,245px);
+  --size: clamp(102px,17cqw,226px);
   --radius: 7cqw;
   --bearing: -24deg;
   --tilt: -15deg;
   --spin-duration: 7s;
-  position: absolute; top: 71%; left: 50%;
+  position: absolute; top: 77%; left: 50%;
   width: var(--size); aspect-ratio: 1;
   /* Squash only the orbit, then cancel the squash before tilting the coin. */
   transform: scaleY(.46) rotate(var(--bearing)) translateX(var(--radius))
@@ -385,7 +385,7 @@
   .stApp .st-key-glass_dock [role="radio"] p {font-size: .7rem}
   .stApp .st-key-glass_dock [aria-label="Color theme"] {min-width: 116px}
   .lab-hero {min-height: 330px; padding-inline: .75rem}
-  .coin-route {top: 73%}
+  .coin-route {top: 77%}
   [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;
   }
