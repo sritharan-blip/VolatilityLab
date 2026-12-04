@@ -104,3 +104,18 @@ def simulate(pattern, amplitude, frequency, drift, days, seed):
 def export_market(view):
     columns = ["Date", "Open", "High", "Low", "Price", "Volume", "Return", "Rolling volatility", "Regime"]
     return view[columns].to_csv(index=False, date_format="%Y-%m-%d").encode("utf-8")
+
+
+def drawdown(prices):
+    """Percentage below the highest value seen so far in this window."""
+    return (prices.div(prices.cummax()) - 1).mul(100)
+
+
+def biggest_moves(view, direction, limit=8):
+    """Rank days with a usable close-to-close log return."""
+    valid = view.dropna(subset=["Return"])
+    if direction == "Gains":
+        return valid.loc[valid["Return"].gt(0)].nlargest(limit, "Return")
+    if direction == "Losses":
+        return valid.loc[valid["Return"].lt(0)].nsmallest(limit, "Return")
+    return valid.loc[valid["Return"].abs().nlargest(limit).index]

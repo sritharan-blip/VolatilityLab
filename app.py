@@ -6,10 +6,11 @@ from hashlib import blake2s
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import streamlit as st
 
-from analysis import PATTERNS, SOURCE, export_market, load_market, market_window, simulate
-from charts import close_chart, range_chart, simulation_chart, volatility_chart, volume_chart
+from analysis import PATTERNS, SOURCE, biggest_moves, drawdown, export_market, load_market, market_window, simulate
+from charts import close_chart, drawdown_chart, range_chart, scenario_chart, simulation_chart, volatility_chart, volume_chart
 
 
 st.set_page_config(page_title="Volatility Lab", page_icon="📈", layout="wide", initial_sidebar_state="auto")
@@ -66,7 +67,18 @@ def coin_loop_uri():
     return "data:image/webp;base64," + b64encode(clip).decode("ascii")
 
 
-def hero(show_video):
+def space_background():
+    # Keep this element in the same render position across all views.
+    st.html(f"""
+        <div class="space-background" aria-hidden="true">
+            <div class="launch-shade"></div>
+            <img class="space-coin" src="{coin_loop_uri()}" alt="" width="320" height="320">
+            <div class="launch-title">Volatility Lab</div>
+        </div>
+    """)
+
+
+def hero():
     # This element stays mounted when the page changes so the same coins move between positions.
     copy = "".join(
         f'<div class="hero-copy {scene}"><h1>{heading}</h1><p>{description}</p></div>'
@@ -80,15 +92,10 @@ def hero(show_video):
             <div class="coin-face back"><b>₿</b></div>
         </div>
     """
-    coin_video = (
-        f'<img class="overview-video" src="{coin_loop_uri()}" alt="" width="320" height="320">'
-        if show_video else ""
-    )
     st.html(f"""
         <header class="lab-hero">
             <div class="coin-stage" aria-hidden="true">
                 <div class="orbital-horizon"></div>
-                {coin_video}
                 <div class="coin-halo"></div>
                 <div class="coin-orbit"></div>
                 <div class="coin-route main-coin"><div class="coin-float">{token}</div></div>
@@ -117,10 +124,12 @@ def market_filters(clean):
     with st.sidebar:
         st.markdown("### Market filters")
         st.caption("Coinbase Exchange · BTC/USD · daily UTC candles")
-        timeframe = st.radio("Date window", ["7 days", "30 days", "90 days", "Full dataset", "Custom"], index=2)
+        timeframe = st.radio("Date window", ["7 days", "30 days", "90 days", "Full dataset", "Custom"],
+                             index=2, key="market_window", persist_state="session")
         if timeframe == "Custom":
             dates = st.date_input("Start and end dates", (max(first, last - timedelta(days=29)), last),
-                                  min_value=first, max_value=last, format="YYYY-MM-DD")
+                                  min_value=first, max_value=last, format="YYYY-MM-DD",
+                                  key="custom_window", persist_state="session")
             if len(dates) != 2:
                 st.info("Choose both the start and end date.")
                 st.stop()
@@ -128,7 +137,7 @@ def market_filters(clean):
         else:
             start = first if timeframe == "Full dataset" else max(first, last - timedelta(days=int(timeframe.split()[0]) - 1))
             end = last
-        show_regimes = st.toggle("Highlight volatility regimes", value=True)
+        show_regimes = st.toggle("Highlight volatility regimes", value=True, key="market_regimes", persist_state="session")
         st.divider()
         st.caption(f"Snapshot coverage · {first:%d %b %Y} – {last:%d %b %Y}")
         st.markdown(f"[Coinbase data source]({SOURCE})")
@@ -170,11 +179,21 @@ def render_market(clean):
         st.caption("Compare price, trading volume and changes in volatility.")
 
     with st.container(border=True, key="panel_close"):
-        st.subheader("Bitcoin closing price")
+        st.subheader("Bitcoin price explorer")
+        format_col, average_col = st.columns(2)
+        display = format_col.segmented_control("Chart type", ["Close", "Candlesticks"], default="Close",
+                                               required=True, key="price_display", persist_state="session")
+        window = average_col.selectbox("Moving average", [0, 7, 30], format_func=lambda n: f"{n} days" if n else "Off",
+                                       key="price_average", persist_state="session")
         regime_note = " Blue markers show days in the upper volatility third." if show_regimes else ""
-        st.caption("Hover for a closing price. Drag to zoom and double-click to reset." + regime_note)
+        st.caption("Hover for prices. Drag to zoom and double-click to reset." + regime_note)
         displayed = view if show_regimes else view.assign(Regime="Hidden")
-        draw(close_chart(displayed), "bitcoin_close")
+        average = None
+        if window:
+            daily_prices = clean.set_index("Date")["Price"].asfreq("D")
+            average = view["Date"].map(daily_prices.rolling(window).mean())
+            st.caption(f"The {window}-day average can use days before the selected window.")
+        draw(close_chart(displayed, candles=display == "Candlesticks", average=average), "bitcoin_close")
 
     with st.container(key="market_comparisons"):
         left, right = st.columns(2, gap="medium")
@@ -205,6 +224,29 @@ def render_market(clean):
         else:
             st.info("The chart needs seven consecutive daily returns. Try a later or wider range.")
 
+    with st.expander("Explore drawdowns and biggest daily moves", key="market_tools"):
+        loss = drawdown(view["Price"])
+        st.subheader("Drawdown from the window peak")
+        worst_day = view.loc[loss.idxmin(), "Date"]
+        st.caption(f"Deepest drawdown: {percent(loss.min())} on {worst_day:%d %b %Y}. Each day is measured against the highest close so far in this window.")
+        draw(drawdown_chart(view, loss), "bitcoin_drawdown")
+        st.subheader("Biggest daily moves")
+        direction = st.segmented_control("Rank moves by", ["Size", "Gains", "Losses"], default="Size",
+                                         required=True, key="moves_direction", persist_state="session")
+        moves = biggest_moves(view, direction)
+        if moves.empty:
+            st.info("There are no matching daily moves in this date window.")
+        else:
+            moves = moves[["Date", "Price", "Return", "Volume"]].rename(columns={"Price": "Close (USD)", "Return": "Log return (%)", "Volume": "Volume (BTC)"})
+            st.dataframe(moves, hide_index=True, column_config={
+                "Date": st.column_config.DateColumn(format="DD MMM YYYY"),
+                "Close (USD)": st.column_config.NumberColumn(format="$%.2f"),
+                "Log return (%)": st.column_config.NumberColumn(format="%.2f"),
+                "Volume (BTC)": st.column_config.NumberColumn(format="%.2f"),
+            })
+            st.download_button("Download ranked moves", moves.to_csv(index=False, date_format="%Y-%m-%d"),
+                               "bitcoin-biggest-moves.csv", "text/csv")
+
     st.download_button("Download this window as CSV", export_market(view), "bitcoin-market-window.csv", "text/csv")
 
 
@@ -212,19 +254,44 @@ def simulation_controls():
     with st.sidebar:
         st.markdown("### Simulation controls")
         st.caption("Changes update both paths and their metrics.")
-        pattern = st.selectbox("Price pattern", PATTERNS, index=3)
+        pattern = st.selectbox("Price pattern", PATTERNS, index=3, key="sim_pattern", persist_state="session")
         amplitude = st.slider("Amplitude (%)", 0.0, 20.0, 6.0, 0.5,
+                              key="sim_amplitude", persist_state="session",
                               help="Size of the swing in log-price percentage points.")
         frequency = st.slider("Frequency", 0.25, 6.0, 1.5, 0.25,
+                               key="sim_frequency", persist_state="session",
                               help="Cycles per 30 days for a wave. For jumps, this also controls how often shocks happen.")
         drift = st.slider("Drift (% per day)", -1.0, 1.0, 0.12, 0.01,
+                          key="sim_drift", persist_state="session",
                           help="Daily baseline slope, accumulated across the simulation.")
-        days = st.slider("Simulation days", 30, 180, 90, 15)
+        days = st.slider("Simulation days", 30, 180, 90, 15, key="sim_days", persist_state="session")
         seed = st.number_input("Random seed", min_value=0, max_value=999999, value=42, step=1,
+                               key="sim_seed", persist_state="session",
                                help="Use the same seed to reproduce the same random jumps.")
         st.divider()
-        overlay = st.toggle("Show drift baseline", value=True)
+        overlay = st.toggle("Show drift baseline", value=True, key="sim_overlay", persist_state="session")
     return simulate(pattern, amplitude, frequency, drift, days, seed), pattern, overlay
+
+
+def compare_runs(values, pattern):
+    with st.container(border=True, key="panel_runs"):
+        st.subheader("Compare simulation runs")
+        st.caption("Save a run, change a control, and compare the volatile paths from day zero.")
+        save, clear = st.columns(2)
+        if save.button("Save current run", icon=":material/bookmark_add:"):
+            st.session_state["saved_run"] = (values.copy(), pattern)
+        if clear.button("Clear saved run", disabled="saved_run" not in st.session_state):
+            st.session_state.pop("saved_run", None)
+        if "saved_run" in st.session_state:
+            baseline, saved_pattern = st.session_state["saved_run"]
+            shared_day = min(values["Day"].iloc[-1], baseline["Day"].iloc[-1])
+            current = values.iloc[:shared_day + 1]
+            saved = baseline.iloc[:shared_day + 1]
+            comparison = pd.DataFrame({"Day": current["Day"], "Current run": current["Volatile"], "Saved run": saved["Volatile"]})
+            st.caption(f"Saved pattern: {saved_pattern}. Both runs are compared through day {shared_day}.")
+            draw(scenario_chart(current, saved), "run_comparison")
+            st.download_button("Download comparison", comparison.to_csv(index=False),
+                               "simulation-comparison.csv", "text/csv")
 
 
 def render_simulation():
@@ -254,6 +321,7 @@ def render_simulation():
         st.subheader("Both paths on one chart")
         st.caption("Set amplitude to zero to see both paths follow the drift baseline.")
         draw(simulation_chart(values, overlay=overlay), "simulation_overlay")
+    compare_runs(values, pattern)
     with st.expander("How the model works"):
         st.markdown("A sine or cosine wave gives repeating swings. Random jumps are seeded, signed shocks that accumulate. Wave + jumps blends them.")
         st.latex(r"P_t=100\exp(D_t+k A S_t),\qquad D_t=\sum_{i=1}^{t} d_i")
@@ -292,7 +360,10 @@ def render_data(clean, preview, audit):
         st.download_button("Download full cleaned dataset", export_market(all_rows), "bitcoin-cleaned.csv", "text/csv")
 
 
+space_background()
 sidebar_brand()
+with st.sidebar:
+    motion = st.toggle("Animated background", value=True, key="space_motion", help="Turn off the looping coin.")
 # Old links with night_mode=false still open in day mode.
 default_theme = "day" if st.query_params.get("night_mode", "").lower() == "false" else "night"
 with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center", key="glass_dock"):
@@ -310,8 +381,8 @@ with st.container(horizontal=True, horizontal_alignment="distribute", vertical_a
     )
 
 scene = SCENES[page][0]
-st.html(f'<span class="theme-marker" data-mode="{appearance}" data-scene="{scene}"></span>')
-hero(show_video=scene == "market")
+st.html(f'<span class="theme-marker" data-mode="{appearance}" data-scene="{scene}" data-motion="{str(motion).lower()}"></span>')
+hero()
 with st.container(key=f"scene_{scene}", gap="large"):
     if page == "Simulation lab":
         render_simulation()

@@ -14,6 +14,7 @@
   --shadow: 0 12px 34px #273e7014;
   --ease: cubic-bezier(.22,.8,.24,1);
   --spring: cubic-bezier(.18,.8,.25,1.12);
+  --ambient-coin: .45;
 }
 
 :root:has(.theme-marker[data-mode="night"]) {
@@ -30,6 +31,7 @@
   --shine: #e9f4ff69;
   --header: #070a11ed;
   --shadow: 0 14px 34px #02040b59;
+  --ambient-coin: .79;
 }
 
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
@@ -147,15 +149,15 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  justify-items: center;
-  align-content: start;
-  min-height: clamp(320px,32vw,430px);
+  justify-items: start;
+  align-content: center;
+  min-height: clamp(260px,30vw,395px);
   overflow: hidden;
   border: 1px solid #9fadc658;
   border-radius: 30px;
-  padding: clamp(1.6rem,3vw,2.9rem) 1rem 0;
+  padding: clamp(1.6rem,5vw,4.6rem);
   box-shadow: inset 0 1px 0 #f1f6ff2b, var(--shadow);
-  background-color: #070b14;
+  background-color: transparent;
 }
 .lab-hero::before, .lab-hero::after {
   content: ""; position: absolute; inset: 0; z-index: -2;
@@ -163,16 +165,16 @@
   background-position: center 43%;
 }
 .lab-hero::before {
-  background-image: linear-gradient(180deg,#070b13b0 0%,transparent 48%,#080d1b40 74%,#070c16d0 100%), var(--stars);
+  background-image: linear-gradient(100deg,#080f1af2 3%,#0d1725c4 37%,#111f3a2b 76%);
 }
 .lab-hero::after {
-  background-image: linear-gradient(180deg,#eff5ff 0%,#d6e3f2a6 43%,#c1d0e582 65%,#d7e2f2da 100%), var(--stars);
+  background-image: linear-gradient(100deg,#f7fafe 3%,#ebf1fbec 38%,#cfdbed24 85%);
   transition: opacity .56s ease;
 }
 :root:has(.theme-marker[data-mode="night"]) .lab-hero::after {opacity: 0}
 .lab-hero .hero-content {
   position: relative; z-index: 1; max-width: min(100%,760px);
-  text-align: center; pointer-events: none;
+  text-align: left; max-width: min(65%,680px);
 }
 .hero-course {
   display: inline-flex;
@@ -200,7 +202,7 @@
 }
 :root:has(.theme-marker[data-mode="night"]) .lab-hero h1 {text-shadow: 0 1px 23px #c5deff29}
 .stApp .lab-hero p {
-  margin: .65rem auto 0;
+  margin: .9rem 0 0;
   max-width: 51ch;
   color: var(--muted);
   font-size: clamp(.84rem,1.5vw,1rem);
@@ -227,7 +229,7 @@
 }
 .coin-orbit {
   position: absolute;
-  left: 64%; top: 75%;
+  left: 76%; top: 75%;
   width: 70%; height: 32%;
   border: 1px solid #ceddf655;
   border-radius: 50%;
@@ -240,12 +242,12 @@
   border-radius: inherit; border: 1px solid #cfe8ff40;
 }
 .coin-route {
-  --size: clamp(102px,16cqw,200px);
-  --radius: 7cqw;
+  --size: clamp(68px,9cqw,112px);
+  --radius: 30cqw;
   --bearing: -24deg;
   --tilt: -15deg;
   --spin-duration: 7s;
-  position: absolute; top: 77%; left: 50%;
+  position: absolute; top: 76%; left: 51%;
   width: var(--size); aspect-ratio: 1;
   /* Squash only the orbit, then cancel the squash before tilting the coin. */
   transform: scaleY(.46) rotate(var(--bearing)) translateX(var(--radius))
@@ -254,22 +256,17 @@
   transition: transform 1.15s var(--ease), opacity .65s ease;
 }
 .coin-route.small-coin {
-  --size: clamp(52px,10cqw,136px); --radius: 26cqw; --bearing: -15deg; --tilt: 17deg; --spin-duration: 8.3s;
+  --size: clamp(42px,6cqw,75px); --radius: 26cqw; --bearing: -15deg; --tilt: 17deg; --spin-duration: 8.3s;
   opacity: .73;
 }
 .coin-route.far-coin {
-  --size: clamp(40px,6.4cqw,90px); --radius: 24cqw; --bearing: 196deg; --tilt: -20deg; --spin-duration: 6s;
+  --size: clamp(33px,4cqw,53px); --radius: 24cqw; --bearing: 196deg; --tilt: -20deg; --spin-duration: 6s;
   opacity: .44;
 }
-:root:has([data-scene="simulation"]) .coin-route {--bearing: 328deg; --radius: 0cqw; --tilt: 3deg; z-index: 1}
-:root:has([data-scene="data"]) .coin-route {--bearing: -319deg; --radius: 0cqw; --tilt: -3deg; z-index: 1}
-:root:has([data-scene="simulation"]) .coin-route.small-coin {--bearing: 393deg; --radius: 22cqw}
-:root:has([data-scene="simulation"]) .coin-route.far-coin {--bearing: 305deg; --radius: 21cqw}
-:root:has([data-scene="data"]) .coin-route.small-coin {--bearing: -369deg; --radius: 31cqw}
-:root:has([data-scene="data"]) .coin-route.far-coin {--bearing: -314deg; --radius: 24cqw}
-:root:has([data-scene="simulation"],[data-scene="data"]) .coin-orbit {
-  left: 50%; transform: translate(-50%,-50%) rotate(12deg) scale(.84); opacity: .53;
-}
+:root:has([data-scene="simulation"]) .coin-route {--bearing: 338deg; --radius: 36cqw; --tilt: 2deg}
+:root:has([data-scene="data"]) .coin-route {--bearing: -324deg; --radius: 36cqw; --tilt: -2deg}
+:root:has([data-scene="simulation"],[data-scene="data"]) .small-coin {--radius: 24cqw}
+:root:has([data-scene="simulation"],[data-scene="data"]) .far-coin {--radius: 39cqw}
 .coin-float {
   position: absolute; inset: 0; perspective: 650px;
   animation: coin-float 4.2s ease-in-out infinite alternate;
@@ -315,12 +312,12 @@
 .coin-face b {
   z-index: 1;
   color: #182539;
-  font: 750 clamp(2.6rem,11.5cqw,9rem)/1 system-ui,sans-serif;
+  font: 750 clamp(1.9rem,6.1cqw,4.1rem)/1 system-ui,sans-serif;
   transform: rotate(12deg);
   text-shadow: 1px 1px #f9fcff, 0 0 14px #effaffb8;
 }
-.small-coin .coin-face b {font-size: clamp(1.6rem,6.5cqw,5rem)}
-.far-coin .coin-face b {font-size: clamp(1.1rem,4.1cqw,3.5rem)}
+.small-coin .coin-face b {font-size: clamp(1.35rem,4cqw,2.6rem)}
+.far-coin .coin-face b {font-size: clamp(1rem,2.7cqw,1.9rem)}
 @keyframes coin-spin {
   0% {transform: rotateX(14deg) rotateY(-32deg) rotateZ(-7deg)}
   50% {transform: rotateX(-15deg) rotateY(148deg) rotateZ(7deg)}
@@ -423,7 +420,8 @@
   .stApp .st-key-glass_dock [aria-label="Dashboard view"] {width: 100%}
   .stApp .st-key-glass_dock [role="radio"] p {font-size: .7rem}
   .stApp .st-key-glass_dock [aria-label="Color theme"] {min-width: 116px}
-  .lab-hero {min-height: 330px; padding-inline: .75rem}
+  .lab-hero {min-height: 270px; padding-inline: 1.25rem}
+  .lab-hero .hero-content {max-width: 85%}
   .coin-route {top: 77%}
   [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px;
@@ -435,21 +433,6 @@
   .stApp *, .stApp *::before, .stApp *::after {animation: none !important; transition: none !important; scroll-behavior: auto !important}
   .coin-spin {transform: rotateY(-25deg) rotateX(12deg)}
 }
-/* One shared sky stays mounted through tab and theme changes. */
-.stApp [data-testid="stMain"] {
-  isolation: isolate;
-}
-.stApp [data-testid="stMain"]::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg,#070a1138 0%,#070a116c 45%,#070a11da 96%), var(--stars) center top / cover;
-  opacity: .04;
-  transition: opacity .55s ease;
-}
-:root:has(.theme-marker[data-mode="night"]) .stApp [data-testid="stMain"]::before {opacity: .85}
 .stApp .st-key-glass_dock {
   background: linear-gradient(120deg,var(--shine),transparent 31%,transparent 73%,#9cb5d025), var(--glass);
   box-shadow: inset 0 1px 0 var(--shine), inset 0 -1px 0 #aabbcc18, var(--shadow);
@@ -476,31 +459,79 @@
   .stApp [data-testid="stMain"]::before {transition: none}
 }
 
-/* The video sits between the starfield and the foreground coins. */
-.overview-video {
+
+/* A single animated layer opens the app and then settles behind every view. */
+.stApp [data-testid="stMain"] {isolation: isolate}
+.stApp [data-testid="stElementContainer"]:has(.space-background) {
   position: absolute;
-  z-index: 2;
-  left: 52%;
-  top: 76%;
-  width: min(360px, 44%, 30vh);
+  width: 0;
+  height: 0;
+}
+.space-background {pointer-events: none}
+.space-background::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(110deg,#03060e86,transparent 68%), var(--stars) center / cover;
+  opacity: .25;
+  transition: opacity .55s ease;
+}
+:root:has(.theme-marker[data-mode="night"]) .space-background::before {opacity: 1}
+.space-coin {
+  position: fixed;
+  left: 76%;
+  top: 44%;
+  width: min(61vw,77vh,880px);
   height: auto;
-  aspect-ratio: 1;
-  display: block;
-  object-fit: contain;
-  transform: translate(-50%, -50%);
+  z-index: -1;
+  opacity: var(--ambient-coin);
+  transform: translate(-50%,-50%);
   mix-blend-mode: screen;
-  mask-image: radial-gradient(ellipse closest-side, #000 80%, transparent 100%);
-  animation: pop .7s var(--ease) both;
+  mask-image: radial-gradient(circle,#000 49%,transparent 72%);
+  animation: dock-orbit 3.2s var(--ease) both;
 }
-.coin-stage:has(.overview-video) .main-coin {opacity: 0}
-:root:has(.theme-marker[data-mode="day"]) .overview-video {
-  mix-blend-mode: normal;
-  mask-image: radial-gradient(ellipse closest-side, #000 59%, transparent 100%);
+.launch-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: radial-gradient(ellipse at 50% 44%,transparent 22%,#04070ddf 73%), var(--stars) center / cover;
+  animation: dissolve-launch 3.2s var(--ease) both;
 }
+.launch-title {
+  position: fixed;
+  z-index: 12;
+  top: 76%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #eef6ff;
+  text-align: center;
+  white-space: nowrap;
+  font: 650 clamp(1.6rem,5vw,3rem)/1.1 system-ui,sans-serif;
+  letter-spacing: .075em;
+  text-shadow: 0 0 25px #bfddff89;
+  animation: dissolve-launch 2.3s ease both;
+}
+@keyframes dissolve-launch {
+  0%, 46% {opacity: 1; visibility: visible}
+  100% {opacity: 0; visibility: hidden}
+}
+@keyframes dock-orbit {
+  0% {left: 50%; top: 43%; transform: translate(-50%,-50%) scale(1.08); opacity: 1; z-index: 11}
+  42% {left: 50%; top: 43%; transform: translate(-50%,-50%) scale(1); opacity: 1; z-index: 11}
+  72% {z-index: 11}
+  100% {left: 76%; top: 44%; transform: translate(-50%,-50%); opacity: var(--ambient-coin); z-index: -1}
+}
+:root:has(.theme-marker[data-mode="day"]) .space-coin {mix-blend-mode: multiply; filter: invert(.9) saturate(.65)}
+.stApp [class*="st-key-panel_"] {background-color: color-mix(in srgb,var(--surface) 92%,transparent)}
+.stApp [data-testid="stExpander"] details {border-radius: 19px}
+.stApp [data-testid="stExpander"] summary {padding: .78rem 1rem}
 @media (max-width: 640px) {
-  .overview-video {top: 77%; width: min(68%, 220px)}
+  .space-coin {width: min(82vw,61vh)}
+  .launch-title {top: 73%}
 }
+:root:has(.theme-marker[data-motion="false"]) :is(.space-coin,.launch-shade,.launch-title) {display: none}
 @media (prefers-reduced-motion: reduce) {
-  .overview-video {display: none}
-  .coin-stage:has(.overview-video) .main-coin {opacity: 1}
+  .space-background::before {transition: none}
+  .space-background :is(.space-coin,.launch-shade,.launch-title) {display: none}
 }
