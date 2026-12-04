@@ -37,7 +37,10 @@
   color: var(--text);
 }
 [data-testid="stHeader"] {background-color: var(--header); color: var(--text)}
-[data-testid="stHeader"] button svg {color: var(--text); fill: currentColor}
+[data-testid="stHeader"] :is(button,a,span) {color: var(--text)}
+[data-testid="stHeader"] svg {color: var(--text); fill: currentColor}
+.stApp [data-testid="stTooltipIcon"] {color: var(--muted)}
+.stApp [data-testid="stCaptionContainer"] {opacity: 1}
 [data-testid="stSidebar"], [data-testid="stSidebarContent"] {
   background-color: var(--surface); color: var(--text); border-color: var(--line);
 }
@@ -217,7 +220,9 @@
   --spin-duration: 7s;
   position: absolute; top: 50%; left: 50%;
   width: var(--size); aspect-ratio: 1;
-  transform: rotate(var(--bearing)) translateX(var(--radius)) rotate(var(--tilt));
+  /* Squash only the orbit, then cancel the squash before tilting the coin. */
+  transform: scaleY(.46) rotate(var(--bearing)) translateX(var(--radius))
+    rotate(calc(-1 * var(--bearing))) scaleY(2.173913) rotate(var(--tilt));
   translate: -50% -50%;
   transition: transform 1.15s var(--ease), opacity .65s ease;
 }
@@ -229,8 +234,8 @@
   --size: clamp(40px,6.4cqw,90px); --radius: 17cqw; --bearing: 31deg; --tilt: -20deg; --spin-duration: 6s;
   opacity: .44;
 }
-:root:has([data-scene="simulation"]) .coin-route {--bearing: 328deg; --radius: 0cqw; --tilt: -328deg; z-index: 1}
-:root:has([data-scene="data"]) .coin-route {--bearing: -319deg; --radius: 0cqw; --tilt: 319deg; z-index: 1}
+:root:has([data-scene="simulation"]) .coin-route {--bearing: 328deg; --radius: 0cqw; --tilt: 3deg; z-index: 1}
+:root:has([data-scene="data"]) .coin-route {--bearing: -319deg; --radius: 0cqw; --tilt: -3deg; z-index: 1}
 :root:has([data-scene="simulation"]) .coin-route.small-coin {--bearing: 393deg; --radius: 22cqw}
 :root:has([data-scene="simulation"]) .coin-route.far-coin {--bearing: 305deg; --radius: 21cqw}
 :root:has([data-scene="data"]) .coin-route.small-coin {--bearing: -369deg; --radius: 31cqw}
@@ -324,6 +329,8 @@
   box-shadow: var(--shadow); animation: pop .67s .1s var(--spring) both;
 }
 .stApp [class*="st-key-scene_"] {animation: rise .48s var(--ease) both}
+.stApp [data-testid="stExpander"] details[open] > :not(summary),
+.stApp [data-baseweb="popover"] {animation: pop .25s var(--ease) both; transform-origin: top center}
 @keyframes rise {from {opacity: 0; transform: translateY(16px)} to {opacity: 1; transform: translateY(0)}}
 @keyframes pop {from {opacity: .12; scale: .965; translate: 0 16px} to {opacity: 1; scale: 1; translate: 0 0}}
 
@@ -356,7 +363,7 @@
   .lab-hero {min-height: 248px; align-items: end}
   .lab-hero .hero-content {max-width: 78%}
   .coin-stage {opacity: .72}
-  .coin-route.main-coin {--radius: 33cqw; --bearing: -47deg}
+  :root:has([data-scene="market"]) .coin-route.main-coin {--radius: 33cqw; --bearing: -52deg}
   [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;
   }
